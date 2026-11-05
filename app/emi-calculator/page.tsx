@@ -36,6 +36,99 @@ export default function EMICalculatorPage() {
     <>
       <JsonLd data={schema} />
       <Suspense><EMICalculatorClient /></Suspense>
+      {/* Loan-specific calculator links — static HTML for Googlebot crawl path */}
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 py-6">
+        <h2 className="text-base font-semibold text-gray-700 mb-3">Loan-Specific EMI Calculators</h2>
+        <div className="flex flex-wrap gap-3">
+          <a href="/home-loan-emi-calculator" className="px-4 py-2 text-sm font-medium text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-lg transition-colors">Home Loan EMI Calculator</a>
+          <a href="/car-loan-emi-calculator" className="px-4 py-2 text-sm font-medium text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-lg transition-colors">Car Loan EMI Calculator</a>
+          <a href="/personal-loan-emi-calculator" className="px-4 py-2 text-sm font-medium text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-lg transition-colors">Personal Loan EMI Calculator</a>
+          <a href="/education-loan-emi-calculator" className="px-4 py-2 text-sm font-medium text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-lg transition-colors">Education Loan EMI Calculator</a>
+        </div>
+      </section>
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-6">
+        <h2 className="text-base font-semibold text-gray-700 mb-3">Related Guide</h2>
+        <div className="flex flex-wrap gap-3">
+          <a href="/blog/home-loan-emi-tips" className="px-4 py-2 text-sm font-medium text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-lg transition-colors">5 Strategies to Reduce Your Home Loan EMI</a>
+        </div>
+      </section>
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
+        <h2 className="text-2xl font-bold text-gray-900 mb-6">How EMI is Calculated — Formula &amp; Examples</h2>
+
+        <h3 className="text-lg font-semibold text-gray-800 mb-2">The EMI Formula</h3>
+        <p className="text-gray-700 leading-relaxed mb-3">
+          EMI is calculated using the <strong>reducing balance method</strong>. The standard formula is:
+        </p>
+        <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 mb-4 font-mono text-sm space-y-2">
+          <p>EMI = P × R × (1 + R)^N ÷ [(1 + R)^N − 1]</p>
+          <p className="font-sans text-gray-600 text-xs mt-2">P = Principal loan amount | R = Monthly interest rate (Annual rate ÷ 12 ÷ 100) | N = Loan tenure in months</p>
+        </div>
+        <p className="text-gray-700 leading-relaxed mb-5">
+          Each EMI comprises two parts: an <strong>interest component</strong> (high in early months) and a <strong>principal component</strong> (which grows over time). This is why the first few years of a home loan feel like you&apos;re not reducing the principal — most of your payment goes toward interest.
+        </p>
+
+        <h3 className="text-lg font-semibold text-gray-800 mb-2">Worked Example — ₹30 Lakh Home Loan at 8.5%</h3>
+        <p className="text-gray-700 leading-relaxed mb-3">
+          Loan: <strong>₹30,00,000</strong> | Rate: <strong>8.5% p.a.</strong> | Tenure: <strong>20 years (240 months)</strong>
+        </p>
+        <ul className="list-disc list-inside text-gray-700 space-y-1 mb-5">
+          <li>Monthly EMI ≈ <strong>₹26,035</strong></li>
+          <li>Total amount paid = ₹26,035 × 240 = <strong>₹62,48,400</strong></li>
+          <li>Total interest paid = ₹62,48,400 − ₹30,00,000 = <strong>₹32,48,400</strong></li>
+          <li>Month 1: Interest = ₹21,250 | Principal = ₹4,785</li>
+          <li>Month 120: Interest = ₹13,470 | Principal = ₹12,565</li>
+        </ul>
+
+        <h3 className="text-lg font-semibold text-gray-800 mb-3">Typical Loan EMIs at a Glance (2026)</h3>
+        <div className="overflow-x-auto mb-5">
+          <table className="w-full text-sm border-collapse">
+            <thead>
+              <tr className="bg-brand-50 text-brand-800">
+                <th className="text-left px-4 py-2 border border-gray-200">Loan Type</th>
+                <th className="text-right px-4 py-2 border border-gray-200">Typical Rate</th>
+                <th className="text-right px-4 py-2 border border-gray-200">Max Tenure</th>
+                <th className="text-right px-4 py-2 border border-gray-200">EMI per ₹1 Lakh</th>
+              </tr>
+            </thead>
+            <tbody className="text-gray-700">
+              <tr className="bg-white">
+                <td className="px-4 py-2 border border-gray-200">Home Loan</td>
+                <td className="px-4 py-2 border border-gray-200 text-right">8.25–9.5%</td>
+                <td className="px-4 py-2 border border-gray-200 text-right">30 years</td>
+                <td className="px-4 py-2 border border-gray-200 text-right">~₹756–₹840</td>
+              </tr>
+              <tr className="bg-gray-50">
+                <td className="px-4 py-2 border border-gray-200">Car Loan</td>
+                <td className="px-4 py-2 border border-gray-200 text-right">8.5–10.5%</td>
+                <td className="px-4 py-2 border border-gray-200 text-right">7 years</td>
+                <td className="px-4 py-2 border border-gray-200 text-right">~₹1,545–₹1,650</td>
+              </tr>
+              <tr className="bg-white">
+                <td className="px-4 py-2 border border-gray-200">Personal Loan</td>
+                <td className="px-4 py-2 border border-gray-200 text-right">10.5–18%</td>
+                <td className="px-4 py-2 border border-gray-200 text-right">5 years</td>
+                <td className="px-4 py-2 border border-gray-200 text-right">~₹2,150–₹2,540</td>
+              </tr>
+              <tr className="bg-gray-50">
+                <td className="px-4 py-2 border border-gray-200">Education Loan</td>
+                <td className="px-4 py-2 border border-gray-200 text-right">9.5–13%</td>
+                <td className="px-4 py-2 border border-gray-200 text-right">15 years</td>
+                <td className="px-4 py-2 border border-gray-200 text-right">~₹1,044–₹1,265</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="text-xs text-gray-500 mb-6">EMI per ₹1 lakh = approximate monthly payment for a ₹1,00,000 loan at the mid-range rate and typical tenure.</p>
+
+        <h3 className="text-lg font-semibold text-gray-800 mb-2">5 Ways to Reduce Your Loan EMI</h3>
+        <ul className="list-disc list-inside text-gray-700 space-y-2">
+          <li><strong>Negotiate a lower interest rate</strong> — a 0.5% reduction on a ₹30L home loan saves ~₹3 lakh over 20 years.</li>
+          <li><strong>Increase the down payment</strong> — borrowing less means smaller EMI and less total interest.</li>
+          <li><strong>Extend the tenure</strong> — reduces monthly outflow, though total interest cost increases.</li>
+          <li><strong>Make partial prepayments</strong> — even one extra EMI a year significantly reduces tenure.</li>
+          <li><strong>Balance transfer</strong> — switch to a lender with a lower rate when rates fall.</li>
+        </ul>
+      </section>
       <FAQSection faqs={faqs} />
     </>
   );

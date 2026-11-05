@@ -15,6 +15,9 @@ const NAV_ITEMS = [
     label: "Loan & EMI",
     items: [
       { label: "EMI Calculator", href: "/emi-calculator", desc: "Home, Car, Personal loan EMI" },
+      { label: "Home Loan EMI Calculator", href: "/home-loan-emi-calculator", desc: "Home loan rates & amortization" },
+      { label: "Car Loan EMI Calculator", href: "/car-loan-emi-calculator", desc: "Car loan EMI & total interest" },
+      { label: "Personal Loan EMI", href: "/personal-loan-emi-calculator", desc: "Personal loan EMI calculator" },
     ],
   },
   {

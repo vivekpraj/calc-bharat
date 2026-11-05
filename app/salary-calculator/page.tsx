@@ -40,7 +40,56 @@ export default function SalaryCalculatorPage() {
         </div>
         <SalaryCalculatorClient />
       </div>
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">Understanding Your CTC vs Take-Home Salary</h2>
+          <p className="text-gray-700 leading-relaxed mb-3">
+            CTC (Cost to Company) is the total annual amount your employer spends on you — but it is not what lands in your bank account. Your actual in-hand salary is significantly lower because of mandatory deductions like Employee Provident Fund (EPF), Professional Tax, and income tax (TDS). Most salaried employees are surprised to find their take-home is 70–80% of CTC.
+          </p>
+          <p className="text-gray-700 leading-relaxed mb-3">
+            A typical CTC is broken into several components: Basic Salary (usually 40–50% of CTC), HRA (40–50% of Basic for metros), Special Allowance (the balancing figure), Employer PF (12% of Basic, up to ₹1,800/month), and sometimes LTA, Medical Allowance, and performance bonus. Only some components are fully taxable; others carry exemptions.
+          </p>
+        </div>
+
+        <div>
+          <h3 className="text-xl font-semibold text-gray-900 mb-3">Worked Example: ₹10 Lakh CTC in FY 2026-27</h3>
+          <p className="text-gray-700 leading-relaxed mb-3">
+            Assume a ₹10 lakh annual CTC for a Bengaluru-based employee under the New Tax Regime:
+          </p>
+          <ul className="list-disc list-inside text-gray-700 space-y-1 mb-3">
+            <li>Basic Salary: ₹4,00,000/year (₹33,333/month)</li>
+            <li>HRA: ₹2,00,000/year (₹16,667/month)</li>
+            <li>Special Allowance: ₹2,15,600/year</li>
+            <li>Employer PF (12% of Basic): ₹48,000/year — this is in CTC but NOT in your salary account</li>
+            <li>Gratuity provision (~4.81% of Basic): ₹19,240/year — also in CTC, not cash</li>
+          </ul>
+          <p className="text-gray-700 leading-relaxed mb-3">
+            Gross salary (cash components): ₹8,15,600. After Employee PF deduction (₹48,000) and Professional Tax (₹2,400 in Karnataka), gross taxable income ≈ ₹7,65,200. Under New Regime with ₹75,000 standard deduction, taxable income ≈ ₹6,90,200, resulting in tax of roughly ₹25,500 (at the new slab rates). Monthly in-hand: approximately ₹57,000–₹58,000.
+          </p>
+        </div>
+
+        <div>
+          <h3 className="text-xl font-semibold text-gray-900 mb-3">New Regime vs Old Regime: Which Saves More?</h3>
+          <p className="text-gray-700 leading-relaxed mb-3">
+            For FY 2026-27, the <strong>New Tax Regime is now the default</strong>. It offers lower slab rates but strips most exemptions (HRA, LTA, 80C, 80D). The Old Regime retains all deductions but has higher rates. Use this rule of thumb:
+          </p>
+          <ul className="list-disc list-inside text-gray-700 space-y-2 mb-3">
+            <li><strong>New Regime is better</strong> if your deductions (HRA + 80C + 80D + NPS) are below ₹3–3.75 lakh/year.</li>
+            <li><strong>Old Regime is better</strong> if you have a high HRA (metro city), max out 80C (₹1.5L), pay health insurance (₹25K), and contribute to NPS (₹50K under 80CCD(1B)).</li>
+            <li>At ₹10L CTC, the crossover point is roughly when total deductions exceed ₹2.5–3 lakh.</li>
+          </ul>
+          <p className="text-gray-700 leading-relaxed">
+            The standard deduction under the New Regime is ₹75,000 for FY 2026-27, up from ₹50,000 under the Old Regime — this alone narrows the gap considerably at lower income levels.
+          </p>
+        </div>
+      </section>
       <FAQSection faqs={faqs} />
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 py-6">
+        <h2 className="text-base font-semibold text-gray-700 mb-3">Related Guide</h2>
+        <div className="flex flex-wrap gap-3">
+          <a href="/blog/new-vs-old-tax-regime-2025" className="px-4 py-2 text-sm font-medium text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-lg transition-colors">New vs Old Tax Regime 2026 — Which Is Better for You?</a>
+        </div>
+      </section>
     </>
   );
 }

@@ -16,7 +16,7 @@ const siteSchema = {
       "@id": "https://www.paisabatao.in/#org",
       name: "PaisaBatao",
       url: "https://www.paisabatao.in",
-      logo: "https://www.paisabatao.in/icon.svg",
+      logo: { "@type": "ImageObject", url: "https://www.paisabatao.in/icon.svg", width: 180, height: 60 },
       description: "Free Indian financial calculators for GST, EMI, SIP, Income Tax, HRA, PPF, FD and salary.",
     },
     {
@@ -40,11 +40,12 @@ export const metadata: Metadata = {
   description:
     "Free GST, EMI, SIP, Income Tax, HRA calculators for India. Fast, accurate, no login required.",
   openGraph: {
+    url: "https://www.paisabatao.in/",
     type: "website",
     locale: "en_IN",
     siteName: "PaisaBatao",
   },
-  alternates: { canonical: "https://www.paisabatao.in" },
+  alternates: { canonical: "https://www.paisabatao.in/" },
   robots: { index: true, follow: true },
   verification: {
     other: { "msvalidate.01": "0B0217E37CE3203913E63D87FC41E14F" },

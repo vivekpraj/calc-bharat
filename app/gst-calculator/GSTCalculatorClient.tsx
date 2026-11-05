@@ -11,7 +11,10 @@ import PDFExportButton from "@/components/PDFExportButton";
 import Breadcrumb from "@/components/Breadcrumb";
 import AdSlot from "@/components/AdSlot";
 
-const GST_RATES = [0, 5, 12, 18, 28];
+// GST 2.0 slabs — 56th GST Council Meeting, effective Sep 22, 2025
+// Removed: 12% and 28%. Added: 40% (luxury/sin goods). 3% = gold/silver jewellery.
+// Source: gstcouncil.gov.in press release + PIB NoteId=155151
+const GST_RATES = [0, 3, 5, 18, 40];
 
 function ShareButton() {
   const [copied, setCopied] = useState(false);

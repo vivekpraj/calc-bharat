@@ -7,6 +7,7 @@ const FOOTER_LINKS = [
     links: [
       { label: "GST Calculator", href: "/gst-calculator" },
       { label: "EMI Calculator", href: "/emi-calculator" },
+      { label: "Home Loan EMI", href: "/home-loan-emi-calculator" },
       { label: "SIP Calculator", href: "/sip-calculator" },
       { label: "Income Tax", href: "/income-tax-calculator" },
     ],

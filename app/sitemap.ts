@@ -14,7 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
     // ── Homepage — genuinely changes with new tools / content
     {
-      url: BASE_URL,
+      url: `${BASE_URL}/`,
       lastModified: PERF_UPDATED,
       changeFrequency: "weekly",
       priority: 1.0,

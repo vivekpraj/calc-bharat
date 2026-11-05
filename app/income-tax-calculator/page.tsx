@@ -43,6 +43,14 @@ export default function IncomeTaxPage() {
         <IncomeTaxClient />
       </div>
       <FAQSection faqs={faqs} />
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 py-6">
+        <h2 className="text-base font-semibold text-gray-700 mb-3">Related Tax Guides</h2>
+        <div className="flex flex-wrap gap-3">
+          <a href="/blog/which-itr-form-to-file-ay-2026-27" className="px-4 py-2 text-sm font-medium text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-lg transition-colors">Which ITR Form to File? ITR-1 vs ITR-2 vs ITR-3 vs ITR-4</a>
+          <a href="/blog/how-to-file-itr-fy-2025-26" className="px-4 py-2 text-sm font-medium text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-lg transition-colors">How to File ITR Online for FY 2025-26 — Step by Step</a>
+          <a href="/blog/itr-filing-last-date-2026" className="px-4 py-2 text-sm font-medium text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-lg transition-colors">ITR Filing Last Date 2026 — All Deadlines</a>
+        </div>
+      </section>
     </>
   );
 }

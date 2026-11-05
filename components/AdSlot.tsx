@@ -7,6 +7,9 @@ interface AdSlotProps {
 }
 
 export default function AdSlot({ slot, format = "rectangle", className = "" }: AdSlotProps) {
+  // Temporarily disabled until AdSense account is approved
+  return null;
+
   const dimensions: Record<string, string> = {
     rectangle: "w-[300px] h-[600px]",
     leaderboard: "w-[728px] h-[90px]",

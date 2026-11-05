@@ -368,7 +368,7 @@ export const articles: Article[] = [
     category: "Tax",
     readTime: "6 min read",
     publishedAt: "2025-03-01",
-    updatedAt: "2025-04-01",
+    updatedAt: "2026-04-20",
     content: [
       {
         heading: "Overview of the Two Regimes",
@@ -420,6 +420,7 @@ export const articles: Article[] = [
     category: "Loans",
     readTime: "5 min read",
     publishedAt: "2025-02-14",
+    updatedAt: "2026-04-20",
     content: [
       {
         heading: "Why Your EMI Feels Heavy",
@@ -475,6 +476,7 @@ export const articles: Article[] = [
     category: "Investment",
     readTime: "7 min read",
     publishedAt: "2025-01-20",
+    updatedAt: "2026-04-20",
     content: [
       {
         heading: "What is SIP?",
@@ -533,6 +535,7 @@ export const articles: Article[] = [
     category: "GST",
     readTime: "5 min read",
     publishedAt: "2025-02-28",
+    updatedAt: "2026-04-20",
     content: [
       {
         heading: "GST Registration Thresholds for Service Providers",
@@ -590,6 +593,7 @@ export const articles: Article[] = [
     category: "Salary",
     readTime: "6 min read",
     publishedAt: "2025-01-10",
+    updatedAt: "2026-04-20",
     content: [
       {
         heading: "What is HRA and How is it Taxed?",
@@ -648,6 +652,7 @@ export const articles: Article[] = [
     category: "Investment",
     readTime: "6 min read",
     publishedAt: "2025-03-10",
+    updatedAt: "2026-04-20",
     content: [
       {
         heading: "Section 80C: The ₹1.5 Lakh Tax-Saving Bucket",

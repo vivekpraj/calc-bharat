@@ -44,7 +44,9 @@ const INDIAN_STATES = [
   "Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Delhi","Jammu & Kashmir",
 ];
 
-const GST_RATES = [0, 5, 12, 18, 28];
+// GST 2.0 slabs — 56th GST Council Meeting, effective Sep 22, 2025
+// Source: gstcouncil.gov.in press release + PIB NoteId=155151
+const GST_RATES = [0, 3, 5, 18, 40];
 
 function uid(): string {
   return Math.random().toString(36).slice(2, 9);
