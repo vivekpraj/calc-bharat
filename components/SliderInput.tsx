@@ -1,5 +1,5 @@
 "use client";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 
 interface SliderInputProps {
   label: string;
@@ -28,6 +28,9 @@ export default function SliderInput({
   formatMin,
   formatMax,
 }: SliderInputProps) {
+  const [focused, setFocused] = useState(false);
+  const [localValue, setLocalValue] = useState("");
+
   const displayValue = formatDisplay ? formatDisplay(value) : `${value.toLocaleString("en-IN")}`;
   const minLabel = formatMin ? formatMin(min) : `${prefix}${min.toLocaleString("en-IN")}${unit}`;
   const maxLabel = formatMax ? formatMax(max) : `${prefix}${max.toLocaleString("en-IN")}${unit}`;
@@ -39,18 +42,25 @@ export default function SliderInput({
     [onChange]
   );
 
-  const handleInput = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const raw = e.target.value.replace(/[^0-9.]/g, "");
-      const num = parseFloat(raw);
-      if (!isNaN(num)) {
-        onChange(Math.min(max, Math.max(min, num)));
-      }
-    },
-    [onChange, min, max]
-  );
+  const handleFocus = useCallback(() => {
+    setFocused(true);
+    setLocalValue(String(value));
+  }, [value]);
 
-  const percent = ((value - min) / (max - min)) * 100;
+  const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setLocalValue(e.target.value);
+  }, []);
+
+  const handleBlur = useCallback(() => {
+    setFocused(false);
+    const raw = localValue.replace(/[^0-9.]/g, "");
+    const num = parseFloat(raw);
+    if (!isNaN(num)) {
+      onChange(Math.min(max, Math.max(min, num)));
+    }
+  }, [localValue, onChange, min, max]);
+
+  const percent = Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100));
 
   return (
     <div className="mb-5">
@@ -60,8 +70,11 @@ export default function SliderInput({
           {prefix && <span className="text-sm font-semibold text-gray-500 mr-0.5">{prefix}</span>}
           <input
             type="text"
-            value={displayValue}
-            onChange={handleInput}
+            inputMode="numeric"
+            value={focused ? localValue : displayValue}
+            onFocus={handleFocus}
+            onChange={handleChange}
+            onBlur={handleBlur}
             className="w-28 text-right text-sm font-semibold text-brand-700 border border-brand-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-brand-400 bg-brand-50"
           />
           {unit && <span className="text-sm font-semibold text-gray-500 ml-0.5">{unit}</span>}

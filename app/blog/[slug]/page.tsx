@@ -90,9 +90,20 @@ export default function ArticlePage({ params }: PageProps) {
     mainEntityOfPage: `https://www.paisabatao.in/blog/${article.slug}`,
   };
 
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://www.paisabatao.in/" },
+      { "@type": "ListItem", position: 2, name: "Blog", item: "https://www.paisabatao.in/blog" },
+      { "@type": "ListItem", position: 3, name: article.title, item: `https://www.paisabatao.in/blog/${article.slug}` },
+    ],
+  };
+
   return (
     <main className="min-h-screen bg-gray-50">
       <JsonLd data={articleSchema} />
+      <JsonLd data={breadcrumbSchema} />
       <div className="max-w-2xl mx-auto px-4 py-10">
         {/* Back link */}
         <Link
