@@ -75,7 +75,7 @@ export default function FDCalculatorClient() {
             ) : (
               <SliderInput label="Monthly Deposit" value={monthlyRD} min={500} max={100000} step={500} prefix="₹" onChange={setMonthlyRD} formatDisplay={formatINR} formatMin={formatINR} formatMax={formatINRCompact} />
             )}
-            <SliderInput label="Interest Rate (% p.a.)" value={rate} min={4} max={9.5} step={0.1} unit="%" onChange={setRate} formatDisplay={(v) => `${v.toFixed(1)}%`} formatMin={(v) => `${v}%`} formatMax={(v) => `${v}%`} />
+            <SliderInput label="Interest Rate (% p.a.)" value={rate} min={4} max={9.5} step={0.1} unit="%" onChange={setRate} formatDisplay={(v) => `${parseFloat(v.toFixed(2))}%`} formatMin={(v) => `${v}%`} formatMax={(v) => `${v}%`} />
             <SliderInput label="Tenure (Months)" value={tenure} min={1} max={120} step={1} unit=" mo" onChange={setTenure} formatDisplay={(v) => `${v} months`} formatMin={(v) => `${v} mo`} formatMax={(v) => `${v} mo`} />
 
             {fdMode === "fd" && (

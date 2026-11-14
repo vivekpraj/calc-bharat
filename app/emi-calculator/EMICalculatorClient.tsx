@@ -190,7 +190,7 @@ export default function EMICalculatorClient({
             </div>
 
             <SliderInput label="Loan Amount" value={principal} min={10000} max={50000000} step={10000} prefix="₹" onChange={setPrincipal} formatDisplay={formatINR} formatMin={formatINRCompact} formatMax={formatINRCompact} />
-            <SliderInput label="Interest Rate (% p.a.)" value={rate} min={5} max={30} step={0.1} unit="%" onChange={setRate} formatDisplay={(v) => `${v.toFixed(1)}%`} formatMin={(v) => `${v}%`} formatMax={(v) => `${v}%`} />
+            <SliderInput label="Interest Rate (% p.a.)" value={rate} min={5} max={30} step={0.1} unit="%" onChange={setRate} formatDisplay={(v) => `${parseFloat(v.toFixed(2))}%`} formatMin={(v) => `${v}%`} formatMax={(v) => `${v}%`} />
             <SliderInput label="Loan Tenure" value={tenure} min={1} max={30} step={1} unit=" yrs" onChange={setTenure} formatDisplay={(v) => `${v} years`} formatMin={(v) => `${v} yr`} formatMax={(v) => `${v} yrs`} />
 
             {/* Prepayment */}

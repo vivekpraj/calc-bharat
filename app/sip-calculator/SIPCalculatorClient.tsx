@@ -112,7 +112,7 @@ export default function SIPCalculatorClient() {
             ) : (
               <SliderInput label="Lump Sum Amount" value={lumpsum} min={5000} max={10000000} step={5000} prefix="₹" onChange={setLumpsum} formatDisplay={formatINR} formatMin={formatINR} formatMax={formatINRCompact} />
             )}
-            <SliderInput label="Expected Return (% p.a.)" value={returnRate} min={1} max={30} step={0.5} unit="%" onChange={setReturnRate} formatDisplay={(v) => `${v.toFixed(1)}%`} formatMin={(v) => `${v}%`} formatMax={(v) => `${v}%`} />
+            <SliderInput label="Expected Return (% p.a.)" value={returnRate} min={1} max={30} step={0.5} unit="%" onChange={setReturnRate} formatDisplay={(v) => `${parseFloat(v.toFixed(2))}%`} formatMin={(v) => `${v}%`} formatMax={(v) => `${v}%`} />
             <SliderInput label="Investment Duration" value={duration} min={1} max={40} step={1} unit=" yrs" onChange={setDuration} formatDisplay={(v) => `${v} years`} formatMin={(v) => `${v} yr`} formatMax={(v) => `${v} yrs`} />
 
             {mode === "sip" && (
