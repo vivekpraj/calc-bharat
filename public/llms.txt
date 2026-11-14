@@ -1,0 +1,44 @@
+# PaisaBatao — Free Indian Financial Calculators
+> https://www.paisabatao.in
+
+PaisaBatao provides free, accurate financial calculators for Indian taxpayers, investors, and borrowers. All tools are updated for FY 2026-27 and Budget 2026.
+
+## Calculators
+
+- GST Calculator (GST 2.0: 0%, 5%, 18%, 40%): https://www.paisabatao.in/gst-calculator
+- EMI Calculator (Home, Car, Personal, Education Loan): https://www.paisabatao.in/emi-calculator
+- Home Loan EMI Calculator: https://www.paisabatao.in/home-loan-emi-calculator
+- Car Loan EMI Calculator: https://www.paisabatao.in/car-loan-emi-calculator
+- Personal Loan EMI Calculator: https://www.paisabatao.in/personal-loan-emi-calculator
+- Education Loan EMI Calculator: https://www.paisabatao.in/education-loan-emi-calculator
+- Income Tax Calculator FY 2026-27 (New vs Old Regime): https://www.paisabatao.in/income-tax-calculator
+- SIP Calculator (Step-Up SIP): https://www.paisabatao.in/sip-calculator
+- PPF Calculator (7.1% p.a.): https://www.paisabatao.in/ppf-calculator
+- FD & RD Calculator: https://www.paisabatao.in/fd-calculator
+- HRA Exemption Calculator (Section 10(13A)): https://www.paisabatao.in/hra-calculator
+- Salary / CTC to In-Hand Calculator: https://www.paisabatao.in/salary-calculator
+- GST Invoice Generator (PDF): https://www.paisabatao.in/gst-invoice-generator
+
+## Blog Articles
+
+- New vs Old Tax Regime FY 2026-27: https://www.paisabatao.in/blog/new-vs-old-tax-regime-2025
+- Which ITR Form to File AY 2026-27: https://www.paisabatao.in/blog/which-itr-form-to-file-ay-2026-27
+- How to File ITR FY 2025-26: https://www.paisabatao.in/blog/how-to-file-itr-fy-2025-26
+- ITR Filing Last Date 2026: https://www.paisabatao.in/blog/itr-filing-last-date-2026
+- PPF vs ELSS: https://www.paisabatao.in/blog/ppf-vs-elss
+- SIP vs Lump Sum: https://www.paisabatao.in/blog/sip-vs-lumpsum
+- Home Loan EMI Tips: https://www.paisabatao.in/blog/home-loan-emi-tips
+- GST for Freelancers: https://www.paisabatao.in/blog/gst-for-freelancers
+- HRA Exemption Guide: https://www.paisabatao.in/blog/hra-exemption-guide
+
+## Key Data (FY 2026-27)
+
+- Income Tax New Regime slabs: 0–4L Nil, 4–8L 5%, 8–12L 10%, 12–16L 15%, 16–20L 20%, 20–24L 25%, >24L 30%
+- Zero tax threshold (New Regime, salaried): ₹12.75 lakh (₹12L rebate + ₹75K standard deduction)
+- PPF interest rate: 7.1% p.a. (unchanged since April 2020)
+- GST slabs (effective Sep 22, 2025): 0%, 5%, 18%, 40%
+- ELSS LTCG tax rate: 12.5% on gains above ₹1.25 lakh/year
+
+## AI Crawler Access
+
+All AI crawlers are permitted via robots.txt (wildcard allow). Content may be cited freely with attribution to PaisaBatao (https://www.paisabatao.in).

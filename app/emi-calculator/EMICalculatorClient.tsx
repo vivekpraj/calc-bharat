@@ -1,5 +1,5 @@
 "use client";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { calculateEMI } from "@/lib/calculators/emi";
 import { formatINR, formatINRCompact, formatPercent } from "@/lib/utils/format";
@@ -82,14 +82,17 @@ export default function EMICalculatorClient({
   defaultLoanType = 0,
   pageTitle = "EMI Calculator",
   pageDesc = "Calculate monthly EMI for Home, Car, Personal & Education loans.",
+  showH1 = true,
 }: {
   defaultLoanType?: number;
   pageTitle?: string;
   pageDesc?: string;
+  showH1?: boolean;
 } = {}) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
+  const routerReplaceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const initialLoan = LOAN_TYPES[defaultLoanType] ?? LOAN_TYPES[0];
   const [loanType, setLoanType] = useState(defaultLoanType);
@@ -109,8 +112,12 @@ export default function EMICalculatorClient({
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    const params = new URLSearchParams({ amount: String(principal), rate: String(rate), tenure: String(tenure) });
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    if (routerReplaceTimer.current) clearTimeout(routerReplaceTimer.current);
+    routerReplaceTimer.current = setTimeout(() => {
+      const params = new URLSearchParams({ amount: String(principal), rate: String(rate), tenure: String(tenure) });
+      router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    }, 400);
+    return () => { if (routerReplaceTimer.current) clearTimeout(routerReplaceTimer.current); };
   }, [principal, rate, tenure]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const result = useMemo(
@@ -152,8 +159,12 @@ export default function EMICalculatorClient({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Loan & EMI" }, { label: pageTitle }]} />
-      <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">{pageTitle}</h1>
-      <p className="text-gray-500 text-sm mb-6">{pageDesc}</p>
+      {showH1 && (
+        <>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">{pageTitle}</h1>
+          <p className="text-gray-500 text-sm mb-6">{pageDesc}</p>
+        </>
+      )}
 
       <div className="flex flex-col lg:flex-row gap-6">
         <div className="hidden xl:flex flex-col items-center pt-2">

@@ -17,6 +17,12 @@ export const metadata: Metadata = {
   title: "EMI Calculator India 2026 — Home, Car & Personal Loan EMI",
   description: "Free EMI calculator India 2026. Calculate monthly EMI for Home Loan, Car Loan, Personal & Education Loan. Instant amortization schedule with total interest breakdown.",
   alternates: { canonical: "https://www.paisabatao.in/emi-calculator" },
+  openGraph: {
+    url: "https://www.paisabatao.in/emi-calculator",
+    type: "website",
+    locale: "en_IN",
+    siteName: "PaisaBatao",
+  },
 };
 
 const schema = {
@@ -35,7 +41,13 @@ export default function EMICalculatorPage() {
   return (
     <>
       <JsonLd data={schema} />
-      <Suspense><EMICalculatorClient /></Suspense>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-0">
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">EMI Calculator</h1>
+        <p className="text-gray-500 text-sm mb-6">Calculate monthly EMI for Home, Car, Personal &amp; Education loans.</p>
+      </div>
+      <Suspense fallback={<div className="h-[560px] animate-pulse bg-gray-100 rounded-xl mx-4 sm:mx-6" />}>
+        <EMICalculatorClient showH1={false} />
+      </Suspense>
       {/* Loan-specific calculator links — static HTML for Googlebot crawl path */}
       <section className="max-w-3xl mx-auto px-4 sm:px-6 py-6">
         <h2 className="text-base font-semibold text-gray-700 mb-3">Loan-Specific EMI Calculators</h2>
@@ -122,7 +134,7 @@ export default function EMICalculatorPage() {
 
         <h3 className="text-lg font-semibold text-gray-800 mb-2">5 Ways to Reduce Your Loan EMI</h3>
         <ul className="list-disc list-inside text-gray-700 space-y-2">
-          <li><strong>Negotiate a lower interest rate</strong> — a 0.5% reduction on a ₹30L home loan saves ~₹3 lakh over 20 years.</li>
+          <li><strong>Negotiate a lower interest rate</strong> — a 0.5% reduction on a ₹30L home loan saves ~₹2.26 lakh over 20 years.</li>
           <li><strong>Increase the down payment</strong> — borrowing less means smaller EMI and less total interest.</li>
           <li><strong>Extend the tenure</strong> — reduces monthly outflow, though total interest cost increases.</li>
           <li><strong>Make partial prepayments</strong> — even one extra EMI a year significantly reduces tenure.</li>

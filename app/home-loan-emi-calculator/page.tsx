@@ -17,6 +17,12 @@ export const metadata: Metadata = {
   title: "Home Loan EMI Calculator 2026 — Monthly Housing Loan Instalment",
   description: "Free home loan EMI calculator India 2026. Calculate monthly EMI for housing loans at SBI, HDFC, ICICI rates. Get full amortization schedule and prepayment analysis.",
   alternates: { canonical: "https://www.paisabatao.in/home-loan-emi-calculator" },
+  openGraph: {
+    url: "https://www.paisabatao.in/home-loan-emi-calculator",
+    type: "website",
+    locale: "en_IN",
+    siteName: "PaisaBatao",
+  },
 };
 
 const schema = {
@@ -63,7 +69,7 @@ export default function HomeLoanEMIPage() {
                 { bank: "HDFC Bank", rate: "8.75%", emi: "₹44,115" },
                 { bank: "ICICI Bank", rate: "8.75%", emi: "₹44,115" },
                 { bank: "Kotak Mahindra", rate: "8.75%", emi: "₹44,115" },
-                { bank: "Bank of Baroda", rate: "8.40%", emi: "₹43,617" },
+                { bank: "Bank of Baroda", rate: "8.40%", emi: "₹43,075" },
               ].map((row) => (
                 <tr key={row.bank} className="bg-white">
                   <td className="px-4 py-2 text-gray-700">{row.bank}</td>

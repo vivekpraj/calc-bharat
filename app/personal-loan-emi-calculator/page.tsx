@@ -17,6 +17,12 @@ export const metadata: Metadata = {
   title: "Personal Loan EMI Calculator India 2026 — Instant EMI Results",
   description: "Free personal loan EMI calculator India 2026. Calculate monthly EMI, total interest paid and full repayment schedule for any personal loan amount and tenure.",
   alternates: { canonical: "https://www.paisabatao.in/personal-loan-emi-calculator" },
+  openGraph: {
+    url: "https://www.paisabatao.in/personal-loan-emi-calculator",
+    type: "website",
+    locale: "en_IN",
+    siteName: "PaisaBatao",
+  },
 };
 
 const schema = {

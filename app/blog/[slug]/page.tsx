@@ -25,7 +25,10 @@ export function generateMetadata({ params }: PageProps): Metadata {
     openGraph: {
       title: article.title,
       description: article.description,
+      url: `https://www.paisabatao.in/blog/${article.slug}`,
       type: "article",
+      locale: "en_IN",
+      siteName: "PaisaBatao",
       publishedTime: article.publishedAt,
       modifiedTime: article.updatedAt,
     },
@@ -82,8 +85,8 @@ export default function ArticlePage({ params }: PageProps) {
     datePublished: article.publishedAt,
     dateModified: article.updatedAt ?? article.publishedAt,
     image: { "@type": "ImageObject", url: "https://www.paisabatao.in/og-article.svg", width: 1200, height: 630 },
-    author: { "@type": "Organization", name: "PaisaBatao", url: "https://www.paisabatao.in" },
-    publisher: { "@type": "Organization", name: "PaisaBatao", url: "https://www.paisabatao.in" },
+    author: { "@id": "https://www.paisabatao.in/#org" },
+    publisher: { "@type": "Organization", name: "PaisaBatao", url: "https://www.paisabatao.in", logo: { "@type": "ImageObject", url: "https://www.paisabatao.in/logo.png", width: 180, height: 60 } },
     mainEntityOfPage: `https://www.paisabatao.in/blog/${article.slug}`,
   };
 

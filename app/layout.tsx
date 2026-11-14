@@ -44,9 +44,20 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     siteName: "PaisaBatao",
+    images: [
+      {
+        url: "https://www.paisabatao.in/og-article.svg",
+        width: 1200,
+        height: 630,
+        alt: "PaisaBatao — Free Indian Financial Calculators",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["https://www.paisabatao.in/og-article.svg"],
   },
   alternates: { canonical: "https://www.paisabatao.in/" },
-  robots: { index: true, follow: true },
   verification: {
     other: { "msvalidate.01": "0B0217E37CE3203913E63D87FC41E14F" },
   },

@@ -406,7 +406,7 @@ export const articles: Article[] = [
       {
         heading: "Quick Decision Framework",
         paragraphs: [
-          "Start by calculating your total eligible deductions under the old regime. If your total deductions (80C + HRA + home loan interest + 80D etc.) exceed approximately ₹3.75 lakh, the old regime is likely better. Below that threshold, the new regime will usually save more tax.",
+          "The break-even depends on your income level, not a single deduction threshold. For income up to ₹12.75 lakh (₹12L + ₹75K standard deduction for salaried), the new regime already means zero tax — old regime cannot beat that. At ₹15 lakh gross salary, the old regime saves tax only if total deductions (80C + HRA + home loan interest + 80D etc.) exceed approximately ₹5.4 lakh. At ₹20 lakh salary, the threshold rises to approximately ₹7 lakh. If you are an active NPS investor, factor in the additional ₹50,000 deduction under 80CCD(1B) which is allowed only under the old regime.",
           "Use our Income Tax Calculator to compare both regimes side-by-side in under a minute. Enter your income and deductions, and the tool shows tax payable under both regimes so you can make an informed choice.",
         ],
       },

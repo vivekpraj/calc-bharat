@@ -8,6 +8,9 @@ export const metadata: Metadata = {
     "Expert guides on Indian income tax, home loans, SIP investing, GST compliance, and salary planning. Stay informed with PaisaBatao's financial articles.",
   alternates: { canonical: "https://www.paisabatao.in/blog" },
   openGraph: {
+    url: "https://www.paisabatao.in/blog",
+    siteName: "PaisaBatao",
+    locale: "en_IN",
     title: "Financial Insights & Articles | PaisaBatao",
     description:
       "Expert guides on Indian income tax, home loans, SIP investing, GST compliance, and salary planning.",

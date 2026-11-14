@@ -15,6 +15,12 @@ export const metadata: Metadata = {
   title: "Free GST Invoice Generator India 2026 — Download PDF Instantly",
   description: "Create free GST invoices online with live preview. Download PDF instantly. Supports CGST, SGST, IGST for all business types. No registration needed.",
   alternates: { canonical: "https://www.paisabatao.in/gst-invoice-generator" },
+  openGraph: {
+    url: "https://www.paisabatao.in/gst-invoice-generator",
+    type: "website",
+    locale: "en_IN",
+    siteName: "PaisaBatao",
+  },
 };
 
 const schema = {

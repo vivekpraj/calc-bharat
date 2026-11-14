@@ -1,5 +1,5 @@
 "use client";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { calculateGST } from "@/lib/calculators/gst";
 import { formatINR } from "@/lib/utils/format";
@@ -31,9 +31,10 @@ function ShareButton() {
   );
 }
 
-export default function GSTCalculatorClient() {
+export default function GSTCalculatorClient({ showH1 = true }: { showH1?: boolean } = {}) {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const routerReplaceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [amount, setAmount] = useState(10000);
   const [rate, setRate] = useState(18);
@@ -53,14 +54,18 @@ export default function GSTCalculatorClient() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Sync state to URL
+  // Sync state to URL (debounced to avoid excessive history entries and INP spikes)
   useEffect(() => {
-    const params = new URLSearchParams();
-    params.set("amt", String(amount));
-    params.set("rate", String(rate));
-    params.set("type", calcType);
-    params.set("tx", txType);
-    router.replace(`?${params.toString()}`, { scroll: false });
+    if (routerReplaceTimer.current) clearTimeout(routerReplaceTimer.current);
+    routerReplaceTimer.current = setTimeout(() => {
+      const params = new URLSearchParams();
+      params.set("amt", String(amount));
+      params.set("rate", String(rate));
+      params.set("type", calcType);
+      params.set("tx", txType);
+      router.replace(`?${params.toString()}`, { scroll: false });
+    }, 400);
+    return () => { if (routerReplaceTimer.current) clearTimeout(routerReplaceTimer.current); };
   }, [amount, rate, calcType, txType, router]);
 
   const result = useMemo(
@@ -94,10 +99,14 @@ export default function GSTCalculatorClient() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "GST Tools" }, { label: "GST Calculator" }]} />
-      <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">GST Calculator</h1>
-      <p className="text-gray-500 text-sm mb-6">
-        Calculate GST amount with CGST, SGST & IGST breakdown. Supports all GST slabs.
-      </p>
+      {showH1 && (
+        <>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">GST Calculator</h1>
+          <p className="text-gray-500 text-sm mb-6">
+            Calculate GST amount with CGST, SGST &amp; IGST breakdown. Supports all GST slabs.
+          </p>
+        </>
+      )}
 
       <div className="flex flex-col lg:flex-row gap-6">
         {/* Left Ad */}

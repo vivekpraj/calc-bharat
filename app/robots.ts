@@ -10,6 +10,5 @@ export default function robots(): MetadataRoute.Robots {
       },
     ],
     sitemap: "https://www.paisabatao.in/sitemap.xml",
-    host: "https://www.paisabatao.in",
   };
 }

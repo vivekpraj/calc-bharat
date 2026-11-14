@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   title: "PPF Calculator 2026-27 — Maturity Amount at 7.1% Interest",
   description: "Free PPF calculator FY 2026-27. Calculate PPF maturity amount, total interest earned and year-by-year breakdown at 7.1% p.a. Plan your 15-year investment.",
   alternates: { canonical: "https://www.paisabatao.in/ppf-calculator" },
+  openGraph: { url: "https://www.paisabatao.in/ppf-calculator", type: "website", locale: "en_IN", siteName: "PaisaBatao" },
 };
 
 const schema = {
@@ -126,7 +127,7 @@ export default function PPFCalculatorPage() {
                 {[
                   ["Return", "7.1% (guaranteed)", "12–15% (market)", "9–11% (market)"],
                   ["Lock-in", "15 years", "3 years", "Till retirement"],
-                  ["Tax on maturity", "Fully exempt (EEE)", "10% LTCG on gains", "Partial taxable"],
+                  ["Tax on maturity", "Fully exempt (EEE)", "12.5% LTCG on gains above ₹1.25L/year", "Partial taxable"],
                   ["Risk", "Zero", "Moderate–High", "Low–Moderate"],
                   ["Best for", "Safe long-term saving", "Wealth creation", "Retirement corpus"],
                 ].map(([feature, ppf, elss, nps]) => (
