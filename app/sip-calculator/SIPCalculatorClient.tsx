@@ -26,7 +26,7 @@ function ShareButton() {
   );
 }
 
-export default function SIPCalculatorClient() {
+export default function SIPCalculatorClient({ showH1 }: { showH1?: boolean } = {}) {
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -91,8 +91,8 @@ export default function SIPCalculatorClient() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Investment" }, { label: "SIP Calculator" }]} />
-      <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">SIP Calculator</h1>
-      <p className="text-gray-500 text-sm mb-6">Calculate future value of your SIP investments and visualize wealth growth.</p>
+      {showH1 !== false && <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">SIP Calculator</h1>}
+      {showH1 !== false && <p className="text-gray-500 text-sm mb-6">Calculate future value of your SIP investments and visualize wealth growth.</p>}
 
       <div className="flex flex-col lg:flex-row gap-6">
         <div className="hidden xl:flex flex-col items-center pt-2"><AdSlot slot="sip-left" format="rectangle" /></div>

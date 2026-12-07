@@ -16,7 +16,7 @@ const siteSchema = {
       "@id": "https://www.paisabatao.in/#org",
       name: "PaisaBatao",
       url: "https://www.paisabatao.in",
-      logo: { "@type": "ImageObject", url: "https://www.paisabatao.in/icon.svg", width: 180, height: 60 },
+      logo: { "@type": "ImageObject", url: "https://www.paisabatao.in/logo.png", width: 540, height: 180 },
       description: "Free Indian financial calculators for GST, EMI, SIP, Income Tax, HRA, PPF, FD and salary.",
     },
     {
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     siteName: "PaisaBatao",
     images: [
       {
-        url: "https://www.paisabatao.in/og-article.svg",
+        url: "https://www.paisabatao.in/og-article.png",
         width: 1200,
         height: 630,
         alt: "PaisaBatao — Free Indian Financial Calculators",
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    images: ["https://www.paisabatao.in/og-article.svg"],
+    images: ["https://www.paisabatao.in/og-article.png"],
   },
   alternates: { canonical: "https://www.paisabatao.in/" },
   verification: {

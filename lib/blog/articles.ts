@@ -273,7 +273,8 @@ export const articles: Article[] = [
           "Self-employed & non-audit business taxpayers: 31 August 2026 (extended from July 31 in Budget 2026)",
           "Businesses requiring tax audit (turnover above ₹1 crore / ₹10 crore): 31 October 2026",
           "Transfer pricing cases: 30 November 2026",
-          "Belated / revised return: 31 December 2026",
+          "Belated return: 31 December 2026 (last chance to file a missed return)",
+          "Revised return: 31 March 2027 (extended — to correct errors in a filed return)",
           "Updated return (ITR-U): within 48 months from end of relevant assessment year",
         ],
       },
@@ -368,7 +369,7 @@ export const articles: Article[] = [
     category: "Tax",
     readTime: "6 min read",
     publishedAt: "2025-03-01",
-    updatedAt: "2026-04-20",
+    updatedAt: "2026-12-08",
     content: [
       {
         heading: "Overview of the Two Regimes",
@@ -420,7 +421,7 @@ export const articles: Article[] = [
     category: "Loans",
     readTime: "5 min read",
     publishedAt: "2025-02-14",
-    updatedAt: "2026-04-20",
+    updatedAt: "2026-12-08",
     content: [
       {
         heading: "Why Your EMI Feels Heavy",
@@ -476,7 +477,7 @@ export const articles: Article[] = [
     category: "Investment",
     readTime: "7 min read",
     publishedAt: "2025-01-20",
-    updatedAt: "2026-04-20",
+    updatedAt: "2026-12-08",
     content: [
       {
         heading: "What is SIP?",
@@ -535,7 +536,7 @@ export const articles: Article[] = [
     category: "GST",
     readTime: "5 min read",
     publishedAt: "2025-02-28",
-    updatedAt: "2026-04-20",
+    updatedAt: "2026-12-08",
     content: [
       {
         heading: "GST Registration Thresholds for Service Providers",
@@ -551,8 +552,7 @@ export const articles: Article[] = [
           "However, exports of services are zero-rated under GST, meaning you do not charge GST to foreign clients. You can also claim refunds on input tax credits related to exported services.",
         ],
         bullets: [
-          "Exports of services: mandatory registration, zero GST charged",
-          "Supply through e-commerce operators (like Upwork, Fiverr): registration mandatory irrespective of turnover",
+          "Exports of services (including Upwork, Fiverr clients): mandatory registration once turnover exceeds ₹20 lakh — same threshold as domestic services",
           "Inter-state service supply above ₹20 lakh: mandatory registration",
           "Casual taxable person (temporary work in another state): registration required",
         ],
@@ -593,7 +593,7 @@ export const articles: Article[] = [
     category: "Salary",
     readTime: "6 min read",
     publishedAt: "2025-01-10",
-    updatedAt: "2026-04-20",
+    updatedAt: "2026-12-08",
     content: [
       {
         heading: "What is HRA and How is it Taxed?",
@@ -609,7 +609,8 @@ export const articles: Article[] = [
           "For example, if your basic salary is ₹60,000/month, HRA received is ₹24,000/month, and actual rent paid is ₹20,000/month in Mumbai: Value 1 = ₹24,000. Value 2 = ₹20,000 – ₹6,000 = ₹14,000. Value 3 = 50% × ₹60,000 = ₹30,000. The exempt HRA = minimum of (₹24,000, ₹14,000, ₹30,000) = ₹14,000/month.",
         ],
         bullets: [
-          "Metro cities: Delhi, Mumbai, Kolkata, Chennai qualify for 50% rule",
+          "Metro cities for FY 2025-26: Delhi, Mumbai, Kolkata, Chennai qualify for 50% rule",
+          "Metro cities from FY 2026-27 onwards: Bengaluru, Hyderabad, Pune and Ahmedabad added — total 8 cities now get 50% under Income Tax Act 2025",
           "All other cities qualify for 40% rule",
           "Basic salary for this calculation excludes DA unless DA forms part of retirement benefits",
           "Rent to family members is allowed but requires proper rent agreement",
@@ -652,7 +653,7 @@ export const articles: Article[] = [
     category: "Investment",
     readTime: "6 min read",
     publishedAt: "2025-03-10",
-    updatedAt: "2026-04-20",
+    updatedAt: "2026-12-08",
     content: [
       {
         heading: "Section 80C: The ₹1.5 Lakh Tax-Saving Bucket",

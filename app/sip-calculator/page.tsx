@@ -41,8 +41,12 @@ export default function SIPCalculatorPage() {
   return (
     <>
       <JsonLd data={schema} />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-0">
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">SIP Calculator</h1>
+        <p className="text-gray-500 text-sm mb-0">Calculate future value of your SIP investments and visualize wealth growth.</p>
+      </div>
       <Suspense fallback={<div className="animate-pulse h-96 bg-gray-100 rounded-xl" />}>
-        <SIPCalculatorClient />
+        <SIPCalculatorClient showH1={false} />
       </Suspense>
       <section className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
         <h2 className="text-2xl font-bold text-gray-900 mb-6">How SIP Returns Are Calculated — Formula &amp; Example</h2>

@@ -13,7 +13,7 @@ import LastUpdatedBadge from "@/components/LastUpdatedBadge";
 
 const STATES = Object.keys(PROFESSIONAL_TAX_BY_STATE);
 
-export default function SalaryCalculatorClient() {
+export default function SalaryCalculatorClient({ showH1 }: { showH1?: boolean } = {}) {
   const [ctc, setCtc] = useState(1200000);
   const [basicPct, setBasicPct] = useState(50);
   const [hraPct, setHraPct] = useState(40);
@@ -47,9 +47,9 @@ export default function SalaryCalculatorClient() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Salary & HR" }, { label: "Salary Calculator" }]} />
-      <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">Salary / CTC Calculator</h1>
-      <div className="mb-2"><LastUpdatedBadge label="New tax regime defaults updated for FY 2026-27" /></div>
-      <p className="text-gray-500 text-sm mb-6">Break down your CTC and calculate your net monthly in-hand salary.</p>
+      {showH1 !== false && <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">Salary / CTC Calculator</h1>}
+      {showH1 !== false && <div className="mb-2"><LastUpdatedBadge label="New tax regime defaults updated for FY 2026-27" /></div>}
+      {showH1 !== false && <p className="text-gray-500 text-sm mb-6">Break down your CTC and calculate your net monthly in-hand salary.</p>}
 
       <div className="flex flex-col lg:flex-row gap-6">
         <div className="hidden xl:flex flex-col items-center pt-2"><AdSlot slot="salary-left" format="rectangle" /></div>

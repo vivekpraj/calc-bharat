@@ -1,7 +1,7 @@
 ﻿import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | PaisaBatao",
+  title: "Privacy Policy",
   description:
     "PaisaBatao's privacy policy. We don't collect personal financial data. Learn how we handle your information.",
   alternates: { canonical: "https://www.paisabatao.in/privacy-policy" },

@@ -1,7 +1,7 @@
 ﻿import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Terms of Use | PaisaBatao",
+  title: "Terms of Use",
   description:
     "Terms of Use for PaisaBatao. Our calculators are for informational purposes only and do not constitute financial or legal advice.",
   alternates: { canonical: "https://www.paisabatao.in/terms-of-use" },

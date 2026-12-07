@@ -1,322 +1,237 @@
-# Agent Readiness Audit — paisabatao.in
-Checked: 2026-11-14  
-Tool versions: claude-seo 2.4.2 | agentic_check.py | agent_ux_check.py | render_page.py
+# Agent-Readiness Audit — paisabatao.in
+Audited: 2026-12-08
 
 ---
 
-## Lighthouse Agentic Browsing Fraction
+## Lighthouse Agentic Browsing
 
-PSI quota exhausted (HTTP 429) for both mobile and desktop strategies.  
-Result: **unavailable** — no X/N fraction can be reported for this run.  
-Re-run with a configured Google API key (`/seo google setup`) to get the fraction.
+PSI returned HTTP 429 (daily quota exhausted). No Lighthouse fraction is available for this run. Configure a personal Google API key (`/seo google setup`) to unblock future runs.
 
 ---
 
-## Agent-UX Heuristic Score (homepage)
+## Agent-UX Heuristic Score
 
 **100 / 100 — complete**
 
-| Metric | Value |
-|---|---|
-| Total accessibility-tree nodes | 440 |
-| Interactive nodes | 46 |
-| Unnamed interactive nodes | 0 |
-| Real `<button>` elements | 8 |
-| Anchor `<a>` elements | 52 |
-| Semantic landmarks | 8 |
-| `<div onclick>` widgets | 0 |
-| Inputs without label | 0 |
-
-No issues detected on the homepage accessibility tree.
+Accessibility tree rendered successfully. 440 total nodes, 46 interactive nodes, 0 unnamed interactive elements, 0 inputs without labels, 8 semantic landmarks. The homepage passes the agent-UX heuristic without issues.
 
 ---
 
-## GST Calculator Page — render_page.py (auto mode)
+## Access Policy
 
-URL: https://www.paisabatao.in/gst-calculator  
-Status: 200 OK | is_spa: false | accessibility_tree: null (static fetch only)
+| Agent token | Vendor | Purpose | Allowed | Explicit group |
+|---|---|---|---|---|
+| GPTBot | OpenAI | model training | yes | wildcard |
+| OAI-SearchBot | OpenAI | AI search/citation | yes | wildcard |
+| ChatGPT-User | OpenAI | user-triggered | yes (may not apply) | wildcard |
+| ClaudeBot | Anthropic | model training | yes | wildcard |
+| Claude-SearchBot | Anthropic | AI search/citation | yes | wildcard |
+| Claude-User | Anthropic | user-triggered | yes | wildcard |
+| PerplexityBot | Perplexity | AI search/citation | yes | wildcard |
+| Perplexity-User | Perplexity | user-triggered | yes (generally ignores) | wildcard |
+| Google-Extended | Google | training control token | yes | wildcard |
+| CCBot | Common Crawl | model training | yes | wildcard |
 
-The static HTML delivers 1,662 characters of extracted text covering the GST formula
-and examples — meaning content is readable by crawlers without JS execution.
-
-Structured data present (all valid):
-- `FAQPage` + `Question` / `Answer`
-- `WebApplication`
-- `Offer` + `Organization`
-
-The `accessibility_tree` field is null because render_page.py ran in auto (HTTP-fetch)
-mode without a headless browser. Interactive calculator inputs (number fields, sliders,
-radio buttons for GST rate) are rendered client-side by React and are **not present
-in the static HTML**. An AI agent that relies on the static DOM cannot operate the
-calculator directly.
-
----
-
-## robots.txt
-
-```
-User-Agent: *
-Allow: /
-Disallow: /api/
-
-Host: https://www.paisabatao.in
-Sitemap: https://www.paisabatao.in/sitemap.xml
-```
-
-Single wildcard group only. Every AI crawler falls through to `*`.  
-No named groups exist for any AI user agent.
-
-### Agent Access Policy
-
-| Purpose | Agent token | Vendor | robots.txt group | Root allowed | Notes |
-|---|---|---|---|---|---|
-| Training | GPTBot | OpenAI | * (fallthrough) | yes | honours robots |
-| Training | ClaudeBot | Anthropic | * (fallthrough) | yes | honours robots |
-| Training | CCBot | Common Crawl | * (fallthrough) | yes | honours robots |
-| Search | OAI-SearchBot | OpenAI | * (fallthrough) | yes | honours robots |
-| Search | Claude-SearchBot | Anthropic | * (fallthrough) | yes | honours robots |
-| Search | PerplexityBot | Perplexity | * (fallthrough) | yes | honours robots |
-| Search | Google-Extended | Google | * (fallthrough) | yes | control token only |
-| Search | Applebot-Extended | Apple | * (fallthrough) | yes | control token only |
-| User-triggered | ChatGPT-User | OpenAI | * (fallthrough) | yes | may not apply |
-| User-triggered | Claude-User | Anthropic | * (fallthrough) | yes | honours robots |
-| User-triggered | Perplexity-User | Perplexity | * (fallthrough) | yes | generally ignores |
-| User-triggered | Google-Agent | Google | * (fallthrough) | yes | generally ignores |
-
-No agent is explicitly blocked. No Content-Signal lines are present.
+Training access: allowed (wildcard).
+Search/indexing access: allowed (wildcard).
+User-triggered agent access: allowed (wildcard; Claude-User honours robots.txt, Perplexity-User and Google-Agent generally ignore it).
 
 ---
 
 ## Findings by Priority
 
-### P0 — Server Rendering (PASS)
+### P0
 
-The homepage delivers **431 words** of content in static HTML without JavaScript
-execution. No JS-shell marker detected. AI crawlers that do not execute JavaScript
-can read the primary content.
+#### P0-1: robots.txt has no named groups for AI crawlers — INFO
 
-### P0 — robots.txt Reachable (PASS)
-
-robots.txt returns HTTP 200 and is valid RFC 9309.
-
-### P0 — No Named AI Groups (INFO)
-
-The robots.txt uses only the wildcard `*` group. No differentiation between
-training crawlers, search indexers, and user-triggered agents is expressed.
-
-Fix: If your policy differs by purpose (e.g., block training, allow search),
-add named groups before the `*` group, for example:
+**Check:** robots-ai-groups (RFC 9309)
+**Status:** info (not a defect, but a lost control point)
+**Evidence:** `app/robots.ts` emits a single `User-agent: *` rule. All 13 tracked AI crawlers — GPTBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot, OAI-SearchBot, Claude-SearchBot, and others — fall through to the wildcard.
 
 ```
-User-agent: GPTBot
-User-agent: ClaudeBot
-User-agent: CCBot
-Disallow: /
-
-User-agent: OAI-SearchBot
-User-agent: Claude-SearchBot
-User-agent: PerplexityBot
-Allow: /
-Disallow: /api/
-
-User-agent: *
+User-Agent: *
 Allow: /
 Disallow: /api/
 ```
 
-If the current open policy is intentional, no change is required.
+**Why it matters:** With a wildcard-only file you cannot distinguish training crawlers (ClaudeBot, GPTBot, CCBot) from search-indexing crawlers (OAI-SearchBot, PerplexityBot) from real-time user-triggered agents (Claude-User, ChatGPT-User). If the site's policy ever diverges — for example, allowing search citation but opting out of training corpus inclusion — there is no mechanism to express that today without a rewrite.
 
-### P1 — llms.txt Absent (INFO)
+**Fix (if policy distinction is wanted):** Add named groups in `app/robots.ts`:
 
-https://www.paisabatao.in/llms.txt returns HTTP 404.
-
-Lighthouse's `llms-txt` audit is marked not-applicable; publishing a valid
-llms.txt converts it to a counted pass in the Agentic Browsing fraction.
-
-Standard: community spec (llmstxt.org); Lighthouse checks it; Google Search
-ignores it (checked 2026-09-23).
-
-Recommended llms.txt for this site:
-
-```markdown
-# PaisaBatao
-
-> Free online financial calculators for India — GST, EMI, SIP, FD, PPF and more.
-> No login required. Updated for 2026 tax slabs.
-
-## Calculators
-
-- [GST Calculator](https://www.paisabatao.in/gst-calculator): Add or remove GST with CGST/SGST/IGST breakdown
-- [EMI Calculator](https://www.paisabatao.in/emi-calculator): Home, car and personal loan EMI
-- [SIP Calculator](https://www.paisabatao.in/sip-calculator): Mutual fund SIP returns
-- [FD Calculator](https://www.paisabatao.in/fd-calculator): Fixed deposit maturity
-- [PPF Calculator](https://www.paisabatao.in/ppf-calculator): Public Provident Fund returns
-
-## About
-
-- Site: https://www.paisabatao.in
-- Robots: https://www.paisabatao.in/robots.txt
-- Sitemap: https://www.paisabatao.in/sitemap.xml
+```ts
+rules: [
+  { userAgent: ["GPTBot", "ClaudeBot", "CCBot", "Google-Extended"],
+    allow: "/", disallow: ["/api/"] },
+  { userAgent: ["OAI-SearchBot", "Claude-SearchBot", "PerplexityBot"],
+    allow: "/", disallow: ["/api/"] },
+  { userAgent: "*", allow: "/", disallow: ["/api/"] },
+],
 ```
 
-Place this file at `/public/llms.txt` in the Next.js project root so it is
-served at `/llms.txt`.
-
-### P1 — Content-Signal Absent (INFO)
-
-No `Content-Signal` header or robots.txt directive is present to declare
-training / AI-input preferences.
-
-Standard: Cloudflare Content Signals Policy (CC0) + IETF draft; a preference,
-not enforcement; Google says it does not act on it (checked 2026-09-23).
-
-Optional fix: add a line to each robots.txt group, e.g.:
-```
-Content-Signal: search=yes, ai-input=yes, ai-train=no
-```
-
-### P1 — Markdown Delivery Absent (INFO)
-
-No Markdown version of any page is available via content negotiation, `.md`
-sibling URL, or `rel="alternate"` link.
-
-Standard: HTTP content negotiation (RFC 9110) + community practice; no
-confirmed consumer agent requests it (checked 2026-09-23).
-
-This is an opportunity, not a defect.
-
-### P1 — Calculator Inputs Not in Static DOM (OBSERVATION)
-
-The GST calculator's interactive inputs (amount field, GST rate selector,
-add/remove toggle) are React client components. They are absent from the
-static HTML returned to non-JS crawlers. An AI agent using HTTP-fetch mode
-cannot read the current input state or submit the form without executing
-JavaScript.
-
-Fix options:
-1. Add `aria-label` and `id`/`name` attributes to all calculator inputs in the
-   React component so that when a headless-browser agent renders the page, the
-   accessibility tree is fully labelled.
-2. Consider a server-rendered fallback or URL-parameter API
-   (e.g., `/gst-calculator?amount=10000&rate=18&type=add`) so agents can link
-   to pre-computed results.
-
-### P2 — WebMCP Not Implemented (INFO)
-
-0 `registerTool()` call sites found. 0 forms detected on the homepage.
-WebMCP is a W3C Community Group draft (not a standard); WebKit opposes,
-Mozilla neutral (checked 2026-09-23).
-
-Opportunity: Calculator tools (compute GST, compute EMI) could be registered
-as WebMCP tools, allowing browser-integrated AI agents to invoke them directly.
-
-### P2 — /.well-known/ Discovery Files Absent (N/A)
-
-All checked `/.well-known/` paths return 404:
-- `/.well-known/ai-catalog.json` (ARD spec 1.0)
-- `/.well-known/api-catalog` (RFC 9727)
-- `/.well-known/oauth-protected-resource` (RFC 9728)
-- `/.well-known/oauth-authorization-server` (RFC 8414)
-- `/.well-known/agent-card.json` (A2A protocol)
-- `/.well-known/ucp` (UCP commerce profile)
-
-None of these are required for a calculator site with no API or agent
-endpoint. These are opportunities applicable only if agent resources are added.
-
-### P3 — ai-catalog.json Absent (N/A)
-
-`/.well-known/ai-catalog.json` returns 404. Standard: Agentic Resource
-Discovery (ARD) spec 1.0; checked by Lighthouse 13.5 `ard-schema` audit
-(checked 2026-09-23). Lighthouse treats absence as not-applicable.
-
-Publish only if calculator API endpoints or MCP tools are added.
+If the current policy (all permitted, all same) is deliberate, no change is needed.
 
 ---
 
-## Summary Table
+### P1
 
-| Check | Status | Priority |
+#### P1-1: llms.txt fails the Lighthouse spec check — FAIL
+
+**Check:** llms-txt (community spec, llmstxt.org; Lighthouse audits it, Google Search does not use it)
+**Status:** fail
+**Evidence:** File is live at https://www.paisabatao.in/llms.txt (HTTP 200, `text/plain; charset=utf-8`, 2638 bytes). The agentic check reports one error: **"contains no Markdown links"**.
+
+The file uses a bare-URL list style throughout:
+
+```
+- GST Calculator (GST 2.0: 0%, 5%, 18%, 40%): https://www.paisabatao.in/gst-calculator
+```
+
+The llmstxt.org spec requires standard Markdown hyperlink syntax:
+
+```
+- [GST Calculator (GST 2.0: 0%, 5%, 18%, 40%)](https://www.paisabatao.in/gst-calculator)
+```
+
+Additional issue: `llms-full.txt` returns HTTP 404. The spec permits an extended detail file at `/llms-full.txt`; its absence is not mandatory but parsers that follow the spec expect it to either exist or for the main file to link to per-page detail files using proper Markdown links.
+
+**Fix:** Convert every list item in `public/llms.txt` from `- Description: URL` to `- [Description](URL)`. After the conversion all 13 calculator links and 9 blog links will pass the Lighthouse Markdown-link check. The `> https://www.paisabatao.in` blockquote on line 2 should also be a plain-language description sentence rather than a bare URL — for example `> Free financial calculators for Indian taxpayers and investors, updated for FY 2026-27.`
+
+---
+
+#### P1-2: Calculator form inputs are not in the server-rendered HTML — INFO
+
+**Check:** server-rendered content (practice, all fetchers)
+**Status:** info (H1 passes; interactive form does not)
+**Evidence from raw HTML fetch (no JavaScript):**
+
+EMI Calculator (`/emi-calculator`):
+- H1 "EMI Calculator" — present in raw HTML
+- Meta title and description — present and descriptive
+- H2 sections (formula, examples, FAQ) — present
+- `<input>` elements: **0 found**
+- `<label>` elements: **0 found**
+
+GST Calculator (`/gst-calculator`):
+- H1 "GST Calculator" — present in raw HTML
+- Meta title and description — present and descriptive
+- H2 sections — present
+- `<input>` elements: **0 found**
+- `<label>` elements: **0 found**
+
+The H1 fix already deployed (server component) is working correctly — Googlebot and all bots that fetch without JS will see the heading. However, `EMICalculatorClient.tsx` is marked `"use client"` and renders entirely in the browser. The sliders, number inputs, and results are invisible to any non-JS fetcher. For a non-interactive bot (Googlebot light render, ChatGPT crawler, training crawlers) the page is: heading + static formula text + FAQ — no actual calculator widget.
+
+**Why it matters for agents:** An AI assistant trying to use the calculator on behalf of a user (Claude-User, ChatGPT-User, Perplexity-User) cannot interact with inputs that do not appear in HTML. The agent sees the description and formula, which is enough for citation and explanation purposes, but cannot calculate a specific EMI for a user's loan parameters.
+
+**Fix options (in priority order):**
+1. Add a static worked-example table to the server-rendered `page.tsx` for common loan scenarios (₹20L/₹30L/₹50L at 8.5%/9%/10%) — this gives bots and non-JS agents immediately useful numeric data without touching the interactive widget.
+2. Consider a `/api/emi?principal=3000000&rate=8.5&tenure=20` endpoint returning JSON (and optionally Markdown). This is usable by agent HTTP calls regardless of JS. The endpoint path would need to be added to `Allow` in robots.ts since `/api/` is currently disallowed.
+3. Long-term: explore progressive enhancement — a minimal server-rendered form that works without JS, with the enhanced slider UX layered on top.
+
+---
+
+#### P1-3: No Content-Signal declaration — INFO
+
+**Check:** Content-Signal (Cloudflare Content Signals Policy, CC0 + IETF draft; not enforced by any major engine as of 2026-09-23)
+**Status:** info (optional; not a defect)
+**Evidence:** No `Content-Signal` header on HTTP responses. No `Content-Signal:` lines in robots.txt groups.
+
+The llms.txt file states "Content may be cited freely with attribution" in plain prose, but this is not machine-readable. A `Content-Signal: search=yes, ai-input=yes, ai-train=yes` line in the robots.txt wildcard group would make the same declaration machine-readable for tools that parse it.
+
+**Fix (optional):** Add to the wildcard group in `app/robots.ts`:
+
+```
+# Content-Signal: search=yes, ai-input=yes, ai-train=yes
+```
+
+(Note: Next.js `MetadataRoute.Robots` does not have a first-class `Content-Signal` field. It would need to be injected as a raw comment or custom header until framework support lands.)
+
+---
+
+#### P1-4: No Markdown delivery — INFO
+
+**Check:** markdown-delivery (HTTP content negotiation RFC 9110 + community practice; no confirmed consumer agent as of 2026-09-23)
+**Status:** info (opportunity, not a defect)
+**Evidence:**
+- `Accept: text/markdown` negotiation returns `text/html` (Vary: Accept not set)
+- `/index.md` returns 404
+- No `rel="alternate" type="text/markdown"` link elements found
+
+**Fix (optional):** The easiest path for a Next.js site is a route handler at `/[slug]/route.ts` that returns the page's static prose (intro + formula + FAQ) as Markdown when `Accept: text/markdown` is in the request, with `Vary: Accept` on the response. This benefits any future agent that requests Markdown to avoid parsing HTML.
+
+---
+
+### P2
+
+#### P2-1: WebMCP not configured — INFO
+
+**Check:** webmcp-tools (W3C Community Group draft; WebKit opposes, Mozilla neutral; checked 2026-09-23)
+**Status:** info (opportunity)
+**Evidence:** 0 `registerTool()` call sites found in scanned scripts. No `navigator.modelContext` or `document.modelContext` found. 0 annotated forms.
+
+The calculator inputs are entirely client-side, but once JS loads the UI is a fully functional financial tool. Registering WebMCP tools (e.g., `calculateEMI`, `calculateGST`) would let a WebMCP-aware browser agent invoke the calculations programmatically rather than trying to manipulate sliders via the DOM.
+
+**Fix (optional, Chrome-only as of audit date):** Wrap each calculator's core function with a `navigator.modelContext.registerTool()` call in `EMICalculatorClient.tsx` and the GST client component. This is a progressive enhancement — it has no effect in non-WebMCP browsers.
+
+---
+
+#### P2-2: No ai-catalog.json — NA
+
+**Check:** ard-catalog (Agentic Resource Discovery spec 1.0; Lighthouse 13.5 `ard-schema` audit; checked 2026-09-23)
+**Status:** not applicable (site has no MCP server or A2A agent to catalog)
+**Evidence:** `/.well-known/ai-catalog.json` returns 404.
+
+If WebMCP tools or an API endpoint for calculators are added in the future, publishing an `ai-catalog.json` would advertise them to agent discovery pipelines. Not required at present.
+
+---
+
+### P3
+
+#### P3-1: No /.well-known documents — NA
+
+The following `/.well-known` paths return 404 and are **not applicable** to this site type:
+
+| Path | Standard | Verdict |
 |---|---|---|
-| Static content delivery (431 words) | PASS | P0 |
-| robots.txt reachable | PASS | P0 |
-| Named AI robots.txt groups | INFO (none) | P0 |
-| User-triggered agents not blocked | PASS | P1 |
-| Real 404 for unknown URLs | PASS | P1 |
-| llms.txt | INFO (404) | P1 |
-| Content-Signal declaration | INFO (absent) | P1 |
-| Markdown delivery | INFO (absent) | P1 |
-| Calculator inputs in static DOM | OBSERVATION | P1 |
-| WebMCP tools | INFO (0 tools) | P2 |
-| /.well-known/ discovery | N/A | P2–P3 |
-| ai-catalog.json | N/A | P3 |
-| Agent-UX heuristic (homepage) | 100/100 complete | — |
-| Lighthouse Agentic Fraction | UNAVAILABLE (PSI 429) | — |
+| /.well-known/api-catalog | RFC 9727 | Not applicable (no public API) |
+| /.well-known/oauth-protected-resource | RFC 9728 | Not applicable (no OAuth resource) |
+| /.well-known/oauth-authorization-server | RFC 8414 | Not applicable (no auth server) |
+| /.well-known/agent-card.json | A2A protocol | Not applicable (no A2A agent) |
+| /.well-known/ucp | UCP (Google/Shopify) | Not applicable (not an e-commerce site) |
+
+None of these are defects. They would only be relevant if the site added agent-to-agent or commerce infrastructure.
 
 ---
 
-## Structured Findings (audit-data.json shape)
+## Standards Status Notes
 
-```json
-[
-  {
-    "category": "AI Search Readiness",
-    "title": "No named AI crawler groups in robots.txt",
-    "severity": "info",
-    "description": "A single wildcard group covers all bots. Training crawlers (GPTBot, ClaudeBot, CCBot), search indexers (OAI-SearchBot, PerplexityBot) and user agents all receive identical policy.",
-    "recommendation": "Add named groups if training vs search policy should differ. If open access is intentional, no change needed."
-  },
-  {
-    "category": "AI Search Readiness",
-    "title": "llms.txt absent",
-    "severity": "info",
-    "description": "GET /llms.txt returns HTTP 404. Lighthouse marks the audit not-applicable; a valid file would add a counted pass to the Agentic Browsing fraction.",
-    "recommendation": "Create /public/llms.txt with an H1 site name, a '>' summary paragraph, and Markdown links to each calculator."
-  },
-  {
-    "category": "AI Search Readiness",
-    "title": "Calculator interactive inputs absent from static HTML",
-    "severity": "info",
-    "description": "The GST calculator inputs are React client components not present in the server-rendered HTML. HTTP-fetch AI agents cannot read or interact with them.",
-    "recommendation": "Ensure all inputs carry aria-label and name attributes. Consider a URL-parameter API for pre-computed results."
-  },
-  {
-    "category": "AI Search Readiness",
-    "title": "No Content-Signal declaration",
-    "severity": "info",
-    "description": "No Content-Signal header or robots.txt line states training/AI-input preferences. This is a draft proposal; Google does not act on it.",
-    "recommendation": "Optional: add Content-Signal to each robots.txt group to express intent."
-  },
-  {
-    "category": "AI Search Readiness",
-    "title": "No Markdown delivery",
-    "severity": "info",
-    "description": "No .md URL, Accept: text/markdown negotiation, or rel=alternate Markdown link is present.",
-    "recommendation": "Optional opportunity; no confirmed agent consumer at this time."
-  },
-  {
-    "category": "AI Search Readiness",
-    "title": "WebMCP tools not registered",
-    "severity": "info",
-    "description": "Zero registerTool() call sites found. Calculator computations are not exposed as agent-callable tools.",
-    "recommendation": "Optional: register GST/EMI compute functions as WebMCP tools when the spec matures beyond W3C Community Group draft stage."
-  },
-  {
-    "category": "AI Search Readiness",
-    "title": "ai-catalog.json absent",
-    "severity": "info",
-    "description": "/.well-known/ai-catalog.json returns 404. No MCP server or A2A agent endpoint exists to list.",
-    "recommendation": "Publish only if agent API endpoints are added in future."
-  }
-]
-```
+- **llmstxt.org spec** — community spec, not a W3C or IETF standard. Lighthouse audits it. Google Search does not act on it (as of 2026-09-23).
+- **Content-Signal** — Cloudflare Content Signals Policy (CC0) + IETF draft. No major engine confirmed to act on it as of 2026-09-23.
+- **WebMCP** — W3C Community Group draft. Chrome implementing. WebKit opposes. Mozilla neutral. As of 2026-09-23.
+- **ai-catalog.json (ARD)** — ARD spec 1.0. Checked by Lighthouse 13.5. As of 2026-09-23.
+- **A2A agent card** — A2A protocol (Google/partners). As of 2026-09-23.
 
 ---
 
-## Standards Status Notes (all checked 2026-09-23 per vendor-matrix.md)
+## Summary
 
-- llms.txt: community spec (llmstxt.org), not an IETF or W3C standard; Lighthouse checks it; Google Search ignores it
-- Content-Signal: Cloudflare-originated CC0 proposal + IETF draft; preference only, not enforcement; Google does not act on it
-- WebMCP: W3C Community Group draft; WebKit opposes; Mozilla neutral; Chrome only
-- ai-catalog.json (ARD): Agentic Resource Discovery spec 1.0; checked by Lighthouse 13.5 ard-schema audit
-- A2A agent card: Google A2A protocol proposal
-- UCP: Google + Shopify open spec
+| Priority | Check | Status |
+|---|---|---|
+| P0 | robots.txt AI groups | INFO — all bots allowed via wildcard, no policy distinction |
+| P0 | Server-rendered content (homepage) | PASS — 431 words without JS |
+| P0 | robots.txt reachable | PASS |
+| P1 | llms.txt Lighthouse check | FAIL — no Markdown link syntax; fix is a format-only edit |
+| P1 | Calculator inputs in raw HTML | INFO — H1 server-rendered correctly; form inputs are JS-only |
+| P1 | Content-Signal | INFO — optional declaration not present |
+| P1 | Markdown delivery | INFO — not available; optional |
+| P1 | 404 handling | PASS |
+| P1 | User-triggered agent access | PASS — none blocked |
+| P2 | WebMCP | INFO — opportunity if calculator API tools are added |
+| P2 | ai-catalog.json | NA |
+| P3 | /.well-known documents | NA (all inapplicable to site type) |
+| Agent-UX | Accessibility tree heuristic | 100 / 100 — complete |
+| Lighthouse | Agentic Browsing fraction | UNAVAILABLE — PSI quota exhausted |
+
+The two actionable items with the highest return are:
+
+1. Fix the llms.txt Markdown link syntax (`public/llms.txt`) — a pure text edit, no code change, fixes the Lighthouse failure.
+2. Add a static worked-example table (or a JSON API endpoint) to the calculator server components so non-JS bots and user-triggered agents can extract real numeric results — the current server-rendered content is good for understanding and citation, but not for computation.

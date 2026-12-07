@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ToolCard from "@/components/ToolCard";
+import { articles } from "@/lib/blog/articles";
 import {
   Calculator,
   Receipt,
@@ -245,6 +246,42 @@ export default function HomePage() {
               <div className="text-3xl font-extrabold mb-1 text-accent-300">{stat.value}</div>
               <div className="text-white/60 text-sm font-medium">{stat.label}</div>
             </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Latest Guides ─────────────────────────────────────── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+            <span className="text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full border bg-violet-50 border-violet-200 text-violet-700">
+              Latest Guides
+            </span>
+            <div className="flex-1 h-px bg-gray-100 w-16" />
+          </div>
+          <Link href="/blog" className="text-sm text-brand-600 font-semibold hover:underline flex items-center gap-1">
+            All articles <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {articles.slice(0, 3).map((article) => (
+            <Link
+              key={article.slug}
+              href={`/blog/${article.slug}`}
+              className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 hover:border-brand-200 hover:shadow-md transition-all group"
+            >
+              <span className="inline-block text-xs font-semibold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full mb-3">
+                {article.category}
+              </span>
+              <h3 className="text-sm font-semibold text-gray-900 leading-snug mb-2 group-hover:text-brand-600 transition-colors line-clamp-2">
+                {article.title}
+              </h3>
+              <p className="text-xs text-gray-400 line-clamp-2 mb-3">{article.description}</p>
+              <div className="flex items-center justify-between text-xs text-gray-400">
+                <span>{article.readTime}</span>
+                <span className="text-brand-500 font-medium group-hover:underline">Read →</span>
+              </div>
+            </Link>
           ))}
         </div>
       </section>

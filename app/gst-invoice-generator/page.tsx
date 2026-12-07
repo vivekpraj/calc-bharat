@@ -39,7 +39,17 @@ export default function GSTInvoicePage() {
   return (
     <>
       <JsonLd data={schema} />
-      <GSTInvoiceClient />
+      <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-0">
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">GST Invoice Generator</h1>
+        <p className="text-gray-500 text-sm mb-0">Create professional GST invoices with live preview. Download as PDF instantly.</p>
+      </div>
+      <GSTInvoiceClient showH1={false} />
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 py-6">
+        <h2 className="text-base font-semibold text-gray-700 mb-3">Related Guide</h2>
+        <div className="flex flex-wrap gap-2">
+          <a href="/blog/gst-for-freelancers" className="px-4 py-2 text-sm font-medium text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-lg transition-colors">GST Registration for Freelancers — When Is It Mandatory?</a>
+        </div>
+      </section>
       <FAQSection faqs={faqs} />
     </>
   );

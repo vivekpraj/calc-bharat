@@ -1,59 +1,207 @@
-# Schema Markup Audit — paisabatao.in
-Audit date: 2026-11-14
-Pages audited: 5
-Tool: render_page.py --mode auto (raw HTTP; Playwright not triggered — JSON-LD is server-rendered via Next.js App Router RSC)
+# Schema / Structured Data Audit — paisabatao.in
+Audit date: 2026-12-08
 
 ---
 
-## Summary Table
+## 1. Schema Inventory (what exists)
 
-| Page | Blocks detected | Critical | Warnings | Info |
-|---|---|---|---|---|
-| Homepage | Organization + WebSite | 0 | 2 | 0 |
-| /gst-calculator | Org+WebSite + WebApplication + FAQPage | 0 | 2 | 1 |
-| /emi-calculator | Org+WebSite + WebApplication + FAQPage | 0 | 2 | 1 |
-| /blog/new-vs-old-tax-regime-2025 | Org+WebSite + Article | 1 | 3 | 0 |
-| /blog/home-loan-emi-tips | Org+WebSite + Article | 1 | 3 | 0 |
+| Location | Schema type | Format |
+|---|---|---|
+| `app/layout.tsx` | Organization, WebSite | JSON-LD (`@graph`) |
+| `app/blog/[slug]/page.tsx` | Article, BreadcrumbList | JSON-LD (two separate blocks) |
+| `app/gst-calculator/page.tsx` | WebApplication | JSON-LD |
+| `app/sip-calculator/page.tsx` | WebApplication | JSON-LD |
+| All calculator pages (via `components/FAQSection.tsx`) | FAQPage | JSON-LD |
+| `components/Breadcrumb.tsx` | (visual only — no JSON-LD output) | — |
 
 ---
 
-## Page 1 — Homepage (https://www.paisabatao.in/)
+## 2. Findings by File
 
-### Detected Schema
-Single `<script type="application/ld+json">` block with an `@graph` containing:
-- `Organization` (`@id: https://www.paisabatao.in/#org`)
-- `WebSite` (`@id: https://www.paisabatao.in/#website`)
+---
 
-### Validation
+### 2.1 `app/layout.tsx` — Organization + WebSite
 
-#### Organization — PASS with warnings
-| Property | Status | Notes |
-|---|---|---|
-| @context | PASS | `https://schema.org` |
-| @type | PASS | `Organization` |
-| @id | PASS | `https://www.paisabatao.in/#org` |
-| name | PASS | "PaisaBatao" |
-| url | PASS | absolute URL |
-| logo | PASS | upgraded to `ImageObject` with url, width (180), height (60) |
-| description | PASS | present |
-| sameAs | MISSING | no social/external profile links — reduces entity disambiguation |
-| contactPoint | MISSING | optional but recommended for brand Knowledge Panel |
+#### CRITICAL — Organization logo is SVG
 
-#### WebSite — PASS with warnings
-| Property | Status | Notes |
-|---|---|---|
-| @context | PASS | `https://schema.org` |
-| @type | PASS | `WebSite` |
-| @id | PASS | `https://www.paisabatao.in/#website` |
-| name | PASS | "PaisaBatao" |
-| url | PASS | absolute URL |
-| publisher | PASS | references `@id` of Organization |
-| potentialAction (SearchAction) | MISSING | SiteLinksSearchBox rich result not enabled |
+```json
+"logo": { "@type": "ImageObject", "url": "https://www.paisabatao.in/icon.svg", ... }
+```
 
-### Missing Opportunities
+Google requires PNG or JPEG for logo in structured data. SVG is not supported. This logo URL will be ignored or rejected by Google's Rich Results validation. Replace with a PNG version.
 
-**WARNING — SiteLinksSearchBox (`potentialAction` on WebSite)**
-Adding a `SearchAction` to the WebSite block enables Google SiteLinksSearchBox in branded SERPs.
+**Fix:** Add `public/logo.png` (180×60 or similar) and update the url to `https://www.paisabatao.in/logo.png`.
+
+#### HIGH — Organization missing `sameAs`
+
+No `sameAs` array linking to social profiles (Twitter/X, LinkedIn, Facebook, etc.). This strengthens Google's Knowledge Graph entity understanding and is a strongly recommended property.
+
+**Fix example:**
+```json
+"sameAs": [
+  "https://twitter.com/paisabatao",
+  "https://www.linkedin.com/company/paisabatao"
+]
+```
+Add whichever profiles actually exist.
+
+#### MEDIUM — Organization missing `contactPoint`
+
+No `contactPoint` property. While not required, it is a recommended property for Organization and may assist Google's entity disambiguation.
+
+#### MEDIUM — WebSite missing `SearchAction` (SiteLinksSearchBox)
+
+The WebSite block has no `potentialAction`. Adding a `SearchAction` enables the Sitelinks Searchbox rich result if Google grants it.
+
+**Fix — add to the WebSite block:**
+```json
+"potentialAction": {
+  "@type": "SearchAction",
+  "target": {
+    "@type": "EntryPoint",
+    "urlTemplate": "https://www.paisabatao.in/?q={search_term_string}"
+  },
+  "query-input": "required name=search_term_string"
+}
+```
+Only add this if the site has a working search feature. If not, omit.
+
+#### MEDIUM — Organization `creator` on WebSite uses `@id` reference — good
+
+The `publisher` on WebSite correctly uses `{ "@id": "https://www.paisabatao.in/#org" }` — this is correct graph linking. No action needed here.
+
+---
+
+### 2.2 `app/blog/[slug]/page.tsx` — Article + BreadcrumbList
+
+#### CRITICAL — `publisher.logo` points to a non-existent file
+
+```json
+"publisher": { ..., "logo": { "@type": "ImageObject", "url": "https://www.paisabatao.in/logo.png", ... } }
+```
+
+`public/logo.png` **does not exist** in the repository. The `public/` directory contains only `og-article.svg` and `llms.txt`. This will cause a 404 for the logo URL and will fail Google's Article rich result validation.
+
+**Fix:** Create `public/logo.png` (recommended: 600×60 max per Google's Article schema docs) and serve it at `/logo.png`.
+
+#### HIGH — Article `image` uses SVG format
+
+```json
+"image": { "@type": "ImageObject", "url": "https://www.paisabatao.in/og-article.svg", ... }
+```
+
+Google explicitly rejects SVG for Article `image`. This will cause the Article rich result to be ineligible. The `og-article.svg` is also used for OpenGraph images — OG SVG is also poorly supported across social platforms.
+
+**Fix:** Generate a PNG or JPEG version of the OG image (e.g., `public/og-article.png`, 1200×630) and update both the Article schema `image.url` and the layout.tsx OpenGraph `images` array.
+
+#### INFO — Article `image` and `publisher.logo` are inconsistent
+
+The Article schema references `logo.png` for publisher but `og-article.svg` for image. Once both are switched to valid PNG/JPEG files they should be distinct: `logo.png` for publisher logo (narrow, e.g. 600×60) and `og-article.png` for the article image (wide, 1200×630).
+
+#### PASS — Article `author` uses `@id` reference correctly
+
+```json
+"author": { "@id": "https://www.paisabatao.in/#org" }
+```
+Correctly links back to the Organization node. No action needed.
+
+#### PASS — BreadcrumbList present on blog pages
+
+Three-level breadcrumb (Home > Blog > Article title) with absolute URLs and correct position numbering. No issues found.
+
+#### PASS — `datePublished` / `dateModified` in ISO 8601 format
+
+Dates come from `article.publishedAt` and `article.updatedAt`. Assuming these are stored as ISO 8601 strings (from `lib/blog/articles`), this is correct.
+
+---
+
+### 2.3 Calculator pages — WebApplication
+
+Reviewed: `gst-calculator/page.tsx`, `sip-calculator/page.tsx`. Pattern is identical across all calculator pages.
+
+#### MEDIUM — Missing `inLanguage`
+
+All WebApplication blocks omit `inLanguage`. This is a recommended property for Indian-language/locale sites.
+
+**Fix — add to each WebApplication schema:**
+```json
+"inLanguage": "en-IN"
+```
+
+#### MEDIUM — Missing `featureList`
+
+`featureList` is a recommended property for WebApplication that helps Google understand what the tool does.
+
+**Fix example for GST calculator:**
+```json
+"featureList": ["Add GST", "Remove GST", "CGST SGST IGST breakdown", "All GST 2.0 slabs"]
+```
+
+#### MEDIUM — `creator` does not use `@id` link
+
+The calculator WebApplication blocks use:
+```json
+"creator": { "@type": "Organization", "name": "PaisaBatao", "url": "https://www.paisabatao.in" }
+```
+
+This creates a disconnected Organization node not linked to the `#org` node defined in layout.tsx. Use the `@id` reference instead:
+```json
+"creator": { "@id": "https://www.paisabatao.in/#org" }
+```
+
+#### HIGH — No `BreadcrumbList` JSON-LD on calculator pages
+
+The `components/Breadcrumb.tsx` component is a visual-only UI element — it renders navigation HTML but emits **no JSON-LD**. Calculator client files (e.g., `GSTCalculatorClient.tsx`, `SIPCalculatorClient.tsx`) import and render this component, but no BreadcrumbList structured data is output on calculator pages.
+
+Blog pages have BreadcrumbList in their `page.tsx` server component. Calculator `page.tsx` files have no equivalent.
+
+**Fix — add to each calculator `page.tsx`:**
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.paisabatao.in/" },
+    { "@type": "ListItem", "position": 2, "name": "GST Calculator", "item": "https://www.paisabatao.in/gst-calculator" }
+  ]
+}
+```
+Adjust name/item per calculator. This can be generated via a shared helper.
+
+---
+
+### 2.4 `components/FAQSection.tsx` — FAQPage (all calculator pages)
+
+#### INFO — FAQPage schema present but Google retired FAQ rich results
+
+Google retired FAQ rich results for all sites on **May 7, 2026**. The FAQPage JSON-LD currently injected on every calculator page no longer produces any SERP feature.
+
+- **Priority:** Info (not Critical — the schema does no active harm)
+- **Action:** No urgent change required. The JSON-LD can be left in place as it may provide minor benefit to AI-overview or GEO (unconfirmed). Removing it reduces page weight slightly. Recommend leaving it but setting expectations that no Google rich result will appear.
+- **Do not** convert these to `QAPage` — these are authored FAQs, not genuine user Q&A.
+
+---
+
+## 3. Summary Table
+
+| ID | File | Severity | Issue |
+|---|---|---|---|
+| S-01 | `app/layout.tsx` | CRITICAL | Organization `logo.url` points to `icon.svg` — SVG rejected by Google; switch to PNG |
+| S-02 | `app/blog/[slug]/page.tsx` | CRITICAL | `publisher.logo.url` = `/logo.png` — file does not exist in `public/` (404) |
+| S-03 | `app/blog/[slug]/page.tsx` | HIGH | Article `image.url` = `og-article.svg` — Google rejects SVG for Article image |
+| S-04 | All calculator `page.tsx` | HIGH | No `BreadcrumbList` JSON-LD on calculator pages (visual Breadcrumb only) |
+| S-05 | `app/layout.tsx` | HIGH | Organization missing `sameAs` (social profile links) |
+| S-06 | All calculator `page.tsx` | MEDIUM | WebApplication missing `inLanguage: "en-IN"` |
+| S-07 | All calculator `page.tsx` | MEDIUM | WebApplication missing `featureList` |
+| S-08 | All calculator `page.tsx` | MEDIUM | `creator` not linked via `@id` to `#org` node |
+| S-09 | `app/layout.tsx` | MEDIUM | WebSite missing `potentialAction` (SearchAction) |
+| S-10 | `components/FAQSection.tsx` | INFO | FAQPage schema on all calculators — Google retired FAQ rich results May 7, 2026; no SERP impact |
+
+---
+
+## 4. Recommended JSON-LD Fixes
+
+### Fix S-01 + S-05 + S-09 — Updated `siteSchema` in `app/layout.tsx`
 
 ```json
 {
@@ -66,14 +214,13 @@ Adding a `SearchAction` to the WebSite block enables Google SiteLinksSearchBox i
       "url": "https://www.paisabatao.in",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://www.paisabatao.in/icon.svg",
+        "url": "https://www.paisabatao.in/logo.png",
         "width": 180,
         "height": 60
       },
       "description": "Free Indian financial calculators for GST, EMI, SIP, Income Tax, HRA, PPF, FD and salary.",
       "sameAs": [
-        "https://twitter.com/paisabatao",
-        "https://www.linkedin.com/company/paisabatao"
+        "https://twitter.com/paisabatao"
       ]
     },
     {
@@ -81,9 +228,7 @@ Adding a `SearchAction` to the WebSite block enables Google SiteLinksSearchBox i
       "@id": "https://www.paisabatao.in/#website",
       "name": "PaisaBatao",
       "url": "https://www.paisabatao.in",
-      "publisher": {
-        "@id": "https://www.paisabatao.in/#org"
-      },
+      "publisher": { "@id": "https://www.paisabatao.in/#org" },
       "potentialAction": {
         "@type": "SearchAction",
         "target": {
@@ -96,69 +241,70 @@ Adding a `SearchAction` to the WebSite block enables Google SiteLinksSearchBox i
   ]
 }
 ```
-Note: Only add `potentialAction` if the site has a functional search endpoint at that URL pattern. If no sitewide search exists, omit it. `sameAs` values above are placeholders — replace with real profile URLs or remove.
 
----
+Note: Replace `sameAs` URLs with whichever social profiles actually exist. Remove `potentialAction` block if no site search exists.
 
-## Page 2 — /gst-calculator
-
-### Detected Schema
-Three `<script type="application/ld+json">` blocks:
-1. `@graph` — Organization + WebSite (sitewide, identical to homepage)
-2. `WebApplication`
-3. `FAQPage` (6 questions)
-
-### Validation
-
-#### WebApplication — PASS with warnings
-| Property | Status | Notes |
-|---|---|---|
-| @context | PASS | `https://schema.org` |
-| @type | PASS | `WebApplication` |
-| name | PASS | "GST Calculator India" |
-| url | PASS | absolute URL |
-| description | PASS | present |
-| applicationCategory | PASS | "FinanceApplication" |
-| operatingSystem | PASS | "Any" |
-| offers | PASS | price "0", priceCurrency "INR" |
-| creator | PASS | Organization present |
-| featureList | MISSING | recommended — describes calculator capabilities |
-| screenshot | MISSING | recommended — improves rich result appearance |
-| inLanguage | MISSING | recommended — `"en-IN"` |
-| creator @id link | MISSING | creator Organization uses inline object; should reference `@id: "https://www.paisabatao.in/#org"` for entity linking |
-
-#### FAQPage — INFO (no Google SERP benefit)
-Google retired FAQ rich results for all sites on May 7, 2026. The FAQPage block is structurally valid (6 questions, all with `acceptedAnswer`) and uses correct `https://schema.org` context, but it will not trigger a SERP feature. No removal recommended — leave in place as it carries no penalty and may provide minor AI/GEO signal (unconfirmed).
-
-**WARNING** — The FAQPage JSON-LD contains the Unicode minus sign (U+2212) and other non-ASCII characters. These are valid UTF-8 but verify the page's HTTP `Content-Type` header includes `charset=utf-8` to prevent misparse by crawlers using non-UTF-8 defaults.
-
-### Missing Opportunities
-
-**WARNING — BreadcrumbList**
-No BreadcrumbList present. This is a recommended addition for all non-homepage pages and is eligible for Google breadcrumb rich results.
+### Fix S-02 + S-03 — Updated Article schema in `app/blog/[slug]/page.tsx`
 
 ```json
 {
   "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Home",
-      "item": "https://www.paisabatao.in"
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "GST Calculator",
-      "item": "https://www.paisabatao.in/gst-calculator"
+  "@type": "Article",
+  "headline": "<article.title>",
+  "description": "<article.description>",
+  "datePublished": "<article.publishedAt>",
+  "dateModified": "<article.updatedAt ?? article.publishedAt>",
+  "image": {
+    "@type": "ImageObject",
+    "url": "https://www.paisabatao.in/og-article.png",
+    "width": 1200,
+    "height": 630
+  },
+  "author": { "@id": "https://www.paisabatao.in/#org" },
+  "publisher": {
+    "@type": "Organization",
+    "name": "PaisaBatao",
+    "url": "https://www.paisabatao.in",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://www.paisabatao.in/logo.png",
+      "width": 180,
+      "height": 60
     }
-  ]
+  },
+  "mainEntityOfPage": "https://www.paisabatao.in/blog/<article.slug>"
 }
 ```
 
-**Recommended WebApplication enhancement:**
+Required new files: `public/logo.png` and `public/og-article.png`.
+
+### Fix S-04 — BreadcrumbList helper for calculator pages
+
+Add a `buildCalcBreadcrumb(name, path)` helper and call it from each calculator `page.tsx`:
+
+```typescript
+// lib/schema/breadcrumb.ts
+export function buildCalcBreadcrumb(name: string, path: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://www.paisabatao.in/" },
+      { "@type": "ListItem", position: 2, name, item: `https://www.paisabatao.in${path}` },
+    ],
+  };
+}
+```
+
+Usage in `gst-calculator/page.tsx`:
+```tsx
+import { buildCalcBreadcrumb } from "@/lib/schema/breadcrumb";
+// inside the component:
+<JsonLd data={buildCalcBreadcrumb("GST Calculator", "/gst-calculator")} />
+```
+
+### Fix S-06 + S-07 + S-08 — Updated WebApplication schema (example: GST)
+
 ```json
 {
   "@context": "https://schema.org",
@@ -169,316 +315,23 @@ No BreadcrumbList present. This is a recommended addition for all non-homepage p
   "applicationCategory": "FinanceApplication",
   "operatingSystem": "Any",
   "inLanguage": "en-IN",
-  "featureList": "Add GST, Remove GST, CGST breakdown, SGST breakdown, IGST breakdown, support for 0% 5% 18% 40% slabs",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "INR"
-  },
-  "creator": {
-    "@id": "https://www.paisabatao.in/#org"
-  }
+  "featureList": ["Add GST", "Remove GST", "CGST SGST IGST breakdown", "0% 5% 18% 40% GST 2.0 slabs"],
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+  "creator": { "@id": "https://www.paisabatao.in/#org" }
 }
 ```
 
 ---
 
-## Page 3 — /emi-calculator
+## 5. File Action Checklist
 
-### Detected Schema
-Three `<script type="application/ld+json">` blocks:
-1. `@graph` — Organization + WebSite (sitewide, identical)
-2. `WebApplication`
-3. `FAQPage` (6 questions)
-
-### Validation
-Identical structure to /gst-calculator. All findings from Page 2 apply:
-- WebApplication: PASS with same warnings (missing featureList, screenshot, inLanguage, creator @id link)
-- FAQPage: INFO — same retirement status applies
-- FAQPage: WARNING — contains U+20B9 (₹ Rupee sign) — same Content-Type charset note applies
-- BreadcrumbList: MISSING
-
-**Recommended BreadcrumbList:**
-```json
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Home",
-      "item": "https://www.paisabatao.in"
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "EMI Calculator",
-      "item": "https://www.paisabatao.in/emi-calculator"
-    }
-  ]
-}
-```
-
-**Recommended WebApplication enhancement:**
-```json
-{
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "EMI Calculator India",
-  "url": "https://www.paisabatao.in/emi-calculator",
-  "description": "Free EMI calculator for Home, Car, Personal and Education loans in India. Instant monthly EMI with amortization schedule.",
-  "applicationCategory": "FinanceApplication",
-  "operatingSystem": "Any",
-  "inLanguage": "en-IN",
-  "featureList": "Home Loan EMI, Car Loan EMI, Personal Loan EMI, Education Loan EMI, Amortization schedule, Total interest calculation",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "INR"
-  },
-  "creator": {
-    "@id": "https://www.paisabatao.in/#org"
-  }
-}
-```
-
----
-
-## Page 4 — /blog/new-vs-old-tax-regime-2025
-
-### Detected Schema
-Two `<script type="application/ld+json">` blocks:
-1. `@graph` — Organization + WebSite (sitewide)
-2. `Article`
-
-### Validation
-
-#### Article — FAIL (1 Critical issue)
-
-| Property | Status | Notes |
-|---|---|---|
-| @context | PASS | `https://schema.org` |
-| @type | PASS | `Article` |
-| headline | PASS | present, under 110 chars |
-| description | PASS | present |
-| datePublished | PASS | `2025-03-01` — ISO 8601 |
-| dateModified | PASS | `2026-04-20` — ISO 8601 |
-| image | PASS (with warning) | ImageObject with url, width 1200, height 630 — see image warnings below |
-| author | PASS | Organization — acceptable; see note |
-| publisher | PASS (with critical) | Organization present — but **missing `logo`** |
-| publisher.logo | **CRITICAL — MISSING** | Google's Article rich result requires `publisher.logo` as an ImageObject. Without it the Article cannot render as a rich result. |
-| mainEntityOfPage | PASS | absolute URL present |
-| url | MISSING | recommended — the canonical URL of the article |
-| inLanguage | MISSING | recommended — `"en-IN"` |
-| keywords | MISSING | recommended |
-| wordCount | MISSING | optional but useful signal |
-
-**CRITICAL — publisher.logo missing**
-Google's Article rich result documentation lists `publisher.logo` as a required property. The current publisher block only has `name` and `url`. All article pages will fail rich result eligibility until this is added.
-
-**WARNING — Generic shared image**
-Both blog articles use the identical image URL `https://www.paisabatao.in/og-article.svg`. Google recommends article-specific images that represent the article content. A single generic image across all articles reduces eligibility for image-enhanced rich results and may cause duplicate content signals in Google's image index.
-
-**WARNING — SVG image format**
-Both `image.url` (og-article.svg) and the Organization `logo.url` (icon.svg) point to SVG files. Google's structured data documentation specifies that images should be in JPG, PNG, GIF, or WebP format. SVG is not listed as supported. Crawlers and rich result renderers may not process SVG correctly. Recommended: provide JPG or WebP equivalents (minimum 696px wide; 1200x630 preferred for articles).
-
-**WARNING — author as Organization**
-The `author` is set to `Organization`. This is technically valid, but Google's author rendering in Article rich results is optimised for `Person` authors with a `name` and optionally `url`/`sameAs`. If articles have no individual byline, Organization is acceptable — flag this as a future consideration if the site adds author profiles.
-
-### Missing Opportunities
-
-**BreadcrumbList — MISSING**
-```json
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Home",
-      "item": "https://www.paisabatao.in"
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "Blog",
-      "item": "https://www.paisabatao.in/blog"
-    },
-    {
-      "@type": "ListItem",
-      "position": 3,
-      "name": "New vs Old Tax Regime: Which Should You Choose in FY 2026-27?",
-      "item": "https://www.paisabatao.in/blog/new-vs-old-tax-regime-2025"
-    }
-  ]
-}
-```
-
-**Corrected Article block (fixes Critical + Warnings):**
-```json
-{
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": "New vs Old Tax Regime: Which Should You Choose in FY 2026-27?",
-  "description": "The Union Budget 2025 revised the new tax regime slabs. Here is a clear breakdown to help you decide which regime saves you more tax this financial year.",
-  "url": "https://www.paisabatao.in/blog/new-vs-old-tax-regime-2025",
-  "datePublished": "2025-03-01",
-  "dateModified": "2026-04-20",
-  "inLanguage": "en-IN",
-  "image": {
-    "@type": "ImageObject",
-    "url": "https://www.paisabatao.in/images/blog/new-vs-old-tax-regime-2025.jpg",
-    "width": 1200,
-    "height": 630
-  },
-  "author": {
-    "@type": "Organization",
-    "name": "PaisaBatao",
-    "url": "https://www.paisabatao.in"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "PaisaBatao",
-    "url": "https://www.paisabatao.in",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://www.paisabatao.in/logo.png",
-      "width": 180,
-      "height": 60
-    }
-  },
-  "mainEntityOfPage": "https://www.paisabatao.in/blog/new-vs-old-tax-regime-2025"
-}
-```
-Note: Replace image URL with the article-specific JPG/WebP path once created. Replace logo URL with a JPG/PNG version of the logo.
-
----
-
-## Page 5 — /blog/home-loan-emi-tips
-
-### Detected Schema
-Two `<script type="application/ld+json">` blocks:
-1. `@graph` — Organization + WebSite (sitewide)
-2. `Article`
-
-### Validation
-Identical structure to Page 4. All findings apply:
-- publisher.logo: **CRITICAL — MISSING** (same fix required)
-- Generic shared image (og-article.svg): WARNING
-- SVG image format: WARNING
-- BreadcrumbList: MISSING
-
-**Corrected Article block:**
-```json
-{
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": "5 Tips to Reduce Your Home Loan EMI Without Prepaying",
-  "description": "Struggling with a heavy home loan EMI? These five strategies can meaningfully reduce your monthly outgo without requiring lump sum prepayments.",
-  "url": "https://www.paisabatao.in/blog/home-loan-emi-tips",
-  "datePublished": "2025-02-14",
-  "dateModified": "2026-04-20",
-  "inLanguage": "en-IN",
-  "image": {
-    "@type": "ImageObject",
-    "url": "https://www.paisabatao.in/images/blog/home-loan-emi-tips.jpg",
-    "width": 1200,
-    "height": 630
-  },
-  "author": {
-    "@type": "Organization",
-    "name": "PaisaBatao",
-    "url": "https://www.paisabatao.in"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "PaisaBatao",
-    "url": "https://www.paisabatao.in",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://www.paisabatao.in/logo.png",
-      "width": 180,
-      "height": 60
-    }
-  },
-  "mainEntityOfPage": "https://www.paisabatao.in/blog/home-loan-emi-tips"
-}
-```
-
-**BreadcrumbList:**
-```json
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Home",
-      "item": "https://www.paisabatao.in"
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "Blog",
-      "item": "https://www.paisabatao.in/blog"
-    },
-    {
-      "@type": "ListItem",
-      "position": 3,
-      "name": "5 Tips to Reduce Your Home Loan EMI Without Prepaying",
-      "item": "https://www.paisabatao.in/blog/home-loan-emi-tips"
-    }
-  ]
-}
-```
-
----
-
-## Cross-Cutting Issues
-
-### 1. Entity linking — inline vs @id reference
-The sitewide `@graph` block correctly defines the Organization entity with `@id: "https://www.paisabatao.in/#org"`. However, all page-level blocks (WebApplication, Article) define an inline Organization object rather than referencing the established entity:
-
-**Current (inline — not linked):**
-```json
-"creator": {
-  "@type": "Organization",
-  "name": "PaisaBatao",
-  "url": "https://www.paisabatao.in"
-}
-```
-
-**Recommended (linked via @id):**
-```json
-"creator": {
-  "@id": "https://www.paisabatao.in/#org"
-}
-```
-This applies to `creator` on WebApplication blocks and `author`/`publisher` on Article blocks (where structurally possible). Linking via @id helps Google consolidate the entity graph across pages.
-
-### 2. SVG format for logo and article images
-Both `Organization.logo.url` and all `Article.image.url` values point to `.svg` files. Google's rich result documentation specifies raster formats (JPG, PNG, WebP, GIF). Provide raster equivalents:
-- Logo: add a `logo.png` or `logo.jpg` (min 112x112px; Google recommends 180x60px for publisher logos)
-- Article images: create per-article JPG/WebP at 1200x630px
-
-### 3. BreadcrumbList absent on all non-homepage pages
-None of the four non-homepage pages include BreadcrumbList. This is an eligible Google rich result that improves SERP appearance and click-through. Priority: add to all calculator and blog pages.
-
----
-
-## Prioritised Action List
-
-| Priority | Issue | Affects |
-|---|---|---|
-| Critical | Article `publisher.logo` missing — blocks Article rich result | /blog/new-vs-old-tax-regime-2025, /blog/home-loan-emi-tips |
-| High | SVG images not supported by Google rich results — replace with JPG/WebP | All pages (logo + article images) |
-| High | BreadcrumbList absent on all non-homepage pages | /gst-calculator, /emi-calculator, both blog pages |
-| Medium | Generic shared article image — use article-specific images | Both blog pages |
-| Medium | `creator`/`author`/`publisher` use inline Organization — link to `@id` instead | WebApplication + Article pages |
-| Low | WebApplication missing `featureList`, `inLanguage` | /gst-calculator, /emi-calculator |
-| Low | Organization missing `sameAs` — reduces entity disambiguation | Sitewide (homepage graph block) |
-| Low | WebSite missing `potentialAction` (SearchAction) — no SiteLinksSearchBox | Homepage |
-| Info | FAQPage blocks — no Google SERP benefit since May 7, 2026; no action required | /gst-calculator, /emi-calculator |
+| Action | File(s) |
+|---|---|
+| Create `public/logo.png` (PNG, 180×60 or 600×60) | `public/logo.png` (new) |
+| Create `public/og-article.png` (PNG, 1200×630) | `public/og-article.png` (new) |
+| Update Organization logo to `logo.png`, add `sameAs` | `app/layout.tsx` |
+| Optionally add `potentialAction` SearchAction | `app/layout.tsx` |
+| Update Article `image` to `og-article.png`, update publisher logo | `app/blog/[slug]/page.tsx` |
+| Create breadcrumb schema helper | `lib/schema/breadcrumb.ts` (new) |
+| Add `BreadcrumbList` JsonLd to each calculator page | All `app/*/page.tsx` calculator files |
+| Add `inLanguage`, `featureList`, use `@id` for `creator` | All calculator `page.tsx` schema objects |

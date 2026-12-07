@@ -1,244 +1,267 @@
 # Content Quality and E-E-A-T Audit: www.paisabatao.in
 
-- **Audit date:** 2026-11-14
-- **Framework:** Google Search Quality Rater Guidelines (Sept 11, 2025), YMYL (Your Money or Your Life) finance standard
-- **Pages fetched (22):** /, /about, /contact, /privacy-policy, /terms-of-use, /disclaimer (404), /terms (404), /blog, 3 blog posts, 8 calculators, 3 loan-specific EMI calculators, /gst-invoice-generator
-- **Method:** `render_page.py` (no SPA shell detected, so raw HTML was used), extraction of `<main>` text, 5-word-shingle Jaccard similarity, Flesch/FKGL readability, `metadata_template.py` run over 21 URLs, and independent recomputation of every worked example
+- **Audit date:** 2026-12-08 (supersedes the 2026-11-14 version of this file)
+- **Trigger:** GSC "Discovered - currently not indexed" for 13 URLs (report dated 2026-12-08)
+- **Framework:** Google Search Quality Rater Guidelines (11 Sep 2025), YMYL finance standard
+- **Method:** Source review of `app/**/page.tsx`, client components, `lib/blog/articles.ts`, `lib/calculators/*`, `workers/income-tax.ts`. Live fetch of 25 URLs with `render_page.py --mode never` (no SPA shell), `<main>` text extraction, 5-word-shingle Jaccard similarity, inbound internal-link count, `metadata_template.py` over 25 URLs, and independent recomputation of every worked example.
 
 ---
 
 ## Scores
 
-| Metric | Score | Previous |
+| Metric | Score | 2026-11-14 |
 |---|---|---|
-| **E-E-A-T (weighted)** | **27 / 100** | ~27 |
-| Content Quality (overall) | 48 / 100 | n/a |
-| AI Citation Readiness | 50 / 100 | n/a |
-| Templated metadata risk | Low (0% templated) | n/a |
-
-### E-E-A-T breakdown
+| **E-E-A-T (weighted)** | **24 / 100** | 27 |
+| Content Quality (overall) | 45 / 100 | 48 |
+| AI Citation Readiness | 45 / 100 | 50 |
+| Templated metadata risk | Low (`templated_ratio` 0.0, no shared CTA) | Low |
 
 | Factor | Weight | Score | Weighted | Main reason |
 |---|---|---|---|---|
-| Experience | 20% | 18 | 3.6 | No first-hand signals, case studies, screenshots, or "we filed / we tested" narrative |
-| Expertise | 25% | 36 | 9.0 | Formulas and source lines are a real improvement, but no credentialed author or reviewer is named and there are 10+ verified factual errors on YMYL figures |
-| Authoritativeness | 25% | 15 | 3.75 | Domain is about 18 months old, has no external recognition, `Organization` has no `sameAs`, and source citations are plain text with no links |
-| Trustworthiness | 30% | 36 | 10.8 | Privacy and Terms pages exist, but the publish dates are implausible, /contact canonicalises to the homepage, the contact email is a personal Gmail, and the policy contradicts the contact form |
-| **Total** | | | **27.15** | |
+| Experience | 20% | 15 | 3.0 | No first-hand signals anywhere. Unsourced statistics in the SIP post |
+| Expertise | 25% | 32 | 8.0 | Good formulas and tables, but new high-severity errors found (salary example, tax engine, FD TDS, GST for freelancers). No named author or reviewer |
+| Authoritativeness | 25% | 15 | 3.75 | No people, no `sameAs`, no external recognition, sources unlinked |
+| Trustworthiness | 30% | 30 | 9.0 | /contact canonicalises to the homepage, personal Gmail, publish dates still earlier than the codebase, privacy policy contradicts the contact form |
+| **Total** | | | **23.75** | |
 
-**Why the score has not moved:** The new calculator content added real depth, so Expertise went up. Two things cancelled that gain out. First, checking the numbers turned up factual errors inside those same new sections. Second, two new trust problems were found: the publish dates and the /contact canonical. The main weakness from last time, **no named human author or reviewer**, has not been fixed. On a YMYL finance site, that weakness caps the score however much content is added.
-
-**Projected score after the P0/P1 fixes below:** about 55–62.
-
----
-
-## Correction to the brief
-
-- **An About page exists** at `/about` (HTTP 200, 272 words). It has **no people, credentials, founding date, location or legal entity** in it. It is an About page for a product, not for a publisher. In E-E-A-T terms it does almost the same job as having no About page.
-- **The Terms page is at `/terms-of-use`** (200). `/terms` and `/disclaimer` both return 404.
-- **Not every calculator got the 500-word content section.** `/income-tax-calculator` has only the widget, a slab table and an FAQ. It has no formula section and no worked example. This is the highest-stakes calculator on the site.
+**Fixed since 14 Nov:** GST slab table (insurance, restaurants, 56th Council dates, composition limit), income-tax FAQ break-even, EMI "0.5% saves ₹2.26L".
+**Still open from 14 Nov:** PPF table, EMI month-120 split, car-loan EMI range, backdated blog dates, /contact canonical, About page, authors, /disclaimer, Income Tax body section, doubled brand in titles, stale home-loan rate context.
 
 ---
 
-## 1. E-E-A-T signals
+## 0. What the GSC status means, and what content can and cannot explain
 
-| Signal | Status | Evidence |
-|---|---|---|
-| Author bylines on blog posts | MISSING | No byline is visible. `Article.author` is `{"@type":"Organization","name":"PaisaBatao"}` |
-| Author bio / credentials | MISSING | No /author pages and no people on /about |
-| Reviewer ("Reviewed by CA ...") | MISSING | /about says "Every calculator is reviewed against official CBDT guidelines" but names no reviewer. CBDT also has no authority over GST, PPF or SIP |
-| About page | WEAK | Exists but has no humans, entity name, address or founding date |
-| Organization schema | WEAK | Only name, url, logo and description. No `sameAs`, `founder`, `foundingDate`, `contactPoint` or `address` |
-| External recognition | NONE | No press, no "as featured in", no social profiles |
-| First-hand experience | NONE | Worked examples are textbook. Nothing like "when we filed ITR-2 for a freelancer client..." |
-| Unsubstantiated claims | PRESENT | Homepage says "Trusted by Indian taxpayers & investors" and "0s Load Time". /about says "No ads cluttering your results" (re-check this if AdSense is planned) |
+"Discovered - currently not indexed" means Googlebot knows the URL but **has not fetched it**. Google has not read these 13 pages, so their own word count cannot be the direct cause. What does apply:
 
-## 2. YMYL compliance: factual accuracy (most important section)
+1. **Site-level quality and crawl demand.** For a small, young YMYL site, Google sets crawl priority from what it has already seen: the homepage, indexed calculators, indexed posts. Those pages have thin trust content and verifiable YMYL errors (Section 4). That lowers the value Google expects from crawling more URLs on the same host. **Content is a contributing factor here. It is not the whole cause.**
+2. **No on-page factor separates indexed URLs from un-indexed ones.** The data below shows indexed and un-indexed pages are built the same way.
+3. **Link signals are uniformly weak.** Every blog post gets exactly 2 in-body internal links (the /blog listing plus one calculator). /ppf-vs-elss gets 3. Posts do not link to each other. /about, /contact, /privacy-policy and /terms-of-use are linked **only from the footer**. FD, Salary and GST Invoice get in-body links only from / and /about.
+4. **/contact is self-de-indexing.** It is a `"use client"` page with no metadata export, so it inherits the root layout's `alternates.canonical: "https://www.paisabatao.in/"` and the homepage `<title>`. Live HTML confirms `canonical=https://www.paisabatao.in`. Once Google crawls it, it will be classed as a duplicate of `/`. **Fix:** add `app/contact/layout.tsx` with its own `title`, `description` and `canonical`. Also remove the default canonical from `app/layout.tsx`, so any future page without metadata does not silently canonicalise to the homepage.
 
-For YMYL pages the QRG treats inaccurate financial information as a Lowest-quality signal. Every figure below was recomputed independently.
+---
 
-### Verified errors
+## 1. Thin content: word counts for the 13 un-indexed URLs
 
-| Page | Claim on page | Correct value | Severity |
-|---|---|---|---|
-| /ppf-calculator (worked-example table) | Year 5: interest ₹61,500, balance ₹9,02,975 | ₹61,368 / ₹9,25,701. **The calculator widget on the same page shows the correct value** | High |
-| /ppf-calculator | Year 10: interest ₹1,15,900, balance ₹21,27,448 | ₹1,47,842 / ₹22,30,124 | High |
-| /ppf-calculator | Year 15 interest ₹1,91,250 | ₹2,69,695 (the maturity of ₹40,68,209 is correct) | High |
-| /ppf-calculator (80C table) | ELSS: "10% LTCG on gains" | 12.5% LTCG above ₹1.25 lakh since 23 Jul 2024 | High |
-| /emi-calculator | Month 120: Interest ₹13,470, Principal ₹12,565 | Interest ≈ ₹14,952, Principal ≈ ₹11,083 | Medium |
-| /emi-calculator | "0.5% reduction on ₹30L saves ~₹3 lakh over 20 years" | ≈ ₹2.26 lakh | Medium |
-| /emi-calculator (table) | Car loan EMI per ₹1L: ~₹1,545–₹1,650 | ≈ ₹1,584–₹1,686 at 8.5–10.5% over 7 years | Low |
-| /gst-calculator (slab table) | Insurance listed under 18% | Individual life and health insurance premiums were exempted under GST 2.0 (22 Sep 2025) | High |
-| /gst-calculator (slab table) | Restaurant meals listed under 18% | Most restaurant services are 5% (no ITC). 18% applies only in hotels with room tariff above ₹7,500 | High |
-| /gst-calculator | "56th GST Council Meeting (September 22, 2025)" | The meeting was on 3 Sep 2025. 22 Sep 2025 is the date the new rates took effect | Medium |
-| /gst-calculator FAQ | Composition limit for services "₹75 lakh" | ₹50 lakh for service providers. ₹75 lakh is the reduced limit for goods in special-category states | Medium |
-| /blog/new-vs-old-tax-regime-2025 and /income-tax-calculator FAQ | "If deductions exceed ~₹3.75 lakh, old regime is better" | Under the current slabs, break-even is about ₹4.5L (₹10L income), ₹5.4L (₹15L), ₹7.1L (₹20L) and ₹8L (₹25L and above). ₹3.75L is a leftover from the pre-2025 slabs and **will push readers into the wrong regime** | High |
-| /blog/home-loan-emi-tips | "repo rate hikes between 2022 and 2024 pushing rates to 9–9.5%" | Hikes ran May 2022–Feb 2023. RBI then cut by at least 100 bps during 2025. The post is stamped "Updated 20 Apr 2026" but says nothing about the cuts | Medium |
-| /sip-calculator | Step-up SIP ≈ ₹17.1L ("47% more") | ≈ ₹16.9L (about 45%) using annual step-up with monthly compounding. Depends on method, so state the method | Low |
+"Main" means text inside `<main>`, including calculator UI labels. "Prose" is the estimated explanatory text only.
 
-### Legal-framework currency (verify)
-- The **Income-tax Act, 2025** replaces the 1961 Act from 1 April 2026 (tax year 2026-27). The HRA page cites "Section 10(13A), Income Tax Act 1961, as amended for FY 2026-27". The FD page cites "Income Tax Act 1961". The tax blog and calculator cite 87A, 80C, 24(b) and 80CCD with their old numbers. A qualified reviewer should confirm the new section numbering and "tax year" terminology. The old references should then be shown alongside the new ones as "(formerly Sec 80C)". Readers searching for the new numbers will not find these pages, and the content looks stale to raters.
+| URL | Main words | Prose (est.) | Floor | Verdict |
+|---|---|---|---|---|
+| /about | 272 | ~230 | n/a (trust page) | Thin on trust content. See Section 3 |
+| /contact | 88 | ~60 | n/a | 68% of the page is nav/footer boilerplate. The canonical bug is the bigger problem |
+| /privacy-policy | 348 | 348 | n/a | Adequate length, inaccurate content (Section 7) |
+| /terms-of-use | 395 | 395 | n/a | Adequate |
+| /fd-calculator | 776 | ~560 | 800 | Substantive, with formula, worked example, 3 tables and tips. Factual errors (Section 4) |
+| /salary-calculator | 778 | ~600 | 800 | Substantive, but the worked example is wrong (Section 4) |
+| /gst-invoice-generator | 570 | **~250** | 800 | **Thin.** About 320 of the 570 words are form UI: two 30-state dropdowns and a blank invoice preview. Explanatory content is 5 FAQs only |
+| /blog/gst-for-freelancers | 486 | 486 | 1,500 | Thin for YMYL. **Contains 2 legal errors** |
+| /blog/home-loan-emi-tips | 543 | 543 | 1,500 | Thin. Rate context is stale |
+| /blog/how-to-file-itr-fy-2025-26 | 1,236 | 1,236 | 1,500 | Near floor. Contradicts the sibling ITR post |
+| /blog/hra-exemption-guide | 515 | 515 | 1,500 | Thin. Contradicts /hra-calculator on metro cities |
+| /blog/itr-filing-last-date-2026 | 1,126 | 1,126 | 1,500 | Near floor. Misattributes two law changes |
+| /blog/ppf-vs-elss | 529 | 529 | 1,500 | Thin, but accurate |
 
-### Disclaimers
-- There is no per-page disclaimer on calculators except /sip-calculator, which has a SEBI-advisor note. The general disclaimer sits only on /about and /terms-of-use.
-- `/disclaimer` returns 404. Add the page and put a short "informational only; last verified on <date> by <name>" box on every calculator and article.
+For comparison: homepage 240 (thin), /income-tax-calculator 661 (about 420 prose), /emi-calculator 641, /sip-calculator 658, /gst-calculator 684, /hra-calculator 774, /ppf-calculator 701.
 
-## 3. Content depth
+## 2. Indexed vs un-indexed blog posts: no content difference
 
-| Page | Main-content words* | Floor | Verdict |
-|---|---|---|---|
-| Homepage | ~240 | 500 | **Thin.** Mostly navigation cards and stat badges |
-| /gst-calculator | ~630 | 800 (tool/service) | Substantive. Formula, worked example, slab table, cited source |
-| /emi-calculator | ~630 | 800 | Substantive, but has the errors listed above |
-| /sip-calculator | ~660 | 800 | Substantive. Best page on the site, with a risk caveat |
-| /ppf-calculator | ~700 | 800 | Substantive. Rate history and rules box are strong, but the table is wrong |
-| /fd-calculator, /hra-calculator, /salary-calculator | ~775 | 800 | Substantive |
-| /income-tax-calculator | ~580 (mostly UI) | 800 | **Thin explanatory content.** Missing formula, worked example, surcharge/marginal-relief explanation and regime walkthrough |
-| Blog posts (3 sampled) | 486–543 | 1,500 | **Thin for YMYL.** No worked computation in the tax-regime article, no sources, no tables |
-| /about | ~270 | n/a | Thin on trust content |
-| /contact | ~88 | n/a | Acceptable length, but see trust issues |
+| Post | Status | Words | Internal body links in | Published (as shown) | Sources / tables / author |
+|---|---|---|---|---|---|
+| which-itr-form-to-file-ay-2026-27 | Indexed | 1,224 | 2 | 2026-04-27 | None / none / none |
+| new-vs-old-tax-regime-2025 | Indexed | 562 | 2 | 2025-03-01 | None / none / none |
+| sip-vs-lumpsum | Indexed | 519 | 2 | 2025-01-20 | None / none / none |
+| how-to-file-itr-fy-2025-26 | Not indexed | 1,236 | 2 | 2026-04-24 | None / none / none |
+| itr-filing-last-date-2026 | Not indexed | 1,126 | 2 | 2026-04-23 | None / none / none |
+| home-loan-emi-tips | Not indexed | 543 | 2 | 2025-02-14 | None / none / none |
+| hra-exemption-guide | Not indexed | 515 | 2 | 2025-01-10 | None / none / none |
+| gst-for-freelancers | Not indexed | 486 | 2 | 2025-02-28 | None / none / none |
+| ppf-vs-elss | Not indexed | 529 | 3 | 2025-03-10 | None / none / none |
 
-*Includes calculator UI labels. Explanatory prose alone is roughly 450–650 words per calculator.
+**Conclusion:** Length, template, link count and publish date do not predict index status. The two longest un-indexed posts (1,236 and 1,126 words) are longer than two of the indexed ones. Which posts got crawled is most likely down to discovery order and the crawl budget Google gives the host. To change that, raise **site-wide** quality and trust and add more internal links. Padding individual posts will not do it.
 
-**Verdict on the new sections:** The sections are not thin. They have specific figures, formulas, tables and FAQs, and most of them cite a dated source. The problem is accuracy, not depth. Several of their specific numbers are wrong, and on a YMYL site a wrong specific number does more harm than a vague sentence.
+What all 9 posts have in common, and the QRG penalises for YMYL:
+- No author, no reviewer, `Article.author` points to the Organization.
+- No linked primary sources (CBDT, CBIC, RBI, NSI, AMFI).
+- No tables and no worked computation, except one HRA example.
+- **Backdated publish dates.** The repo's first commit is 2026-04-07 (`git log`), but 6 posts claim to be published Jan to Mar 2025, 13 to 15 months before the code existed. All 6 also carry the same `updatedAt: 2026-04-20`. The QRG treats misleading page dates as deceptive.
+- No "related articles" block, so posts are dead ends for crawlers.
 
-**AI-content markers (QRG Sept 2025):**
-- Every calculator uses the same skeleton: Formula, Worked Example, Table, FAQ, Related Guide. That is acceptable for tools.
-- The PPF example table contradicts the live calculator on the same page. This is the classic sign of generated figures that nobody checked.
-- There is no original insight, no first-hand perspective and no author.
-- Phrasing is generic in places, for example "This is the power of compounding: time matters far more than the amount."
-- None of this is disqualifying in itself. The fix is human review that can be seen on the page.
+## 3. About page (/about): generic, and says nothing about who publishes the site
 
-## 4. Duplicate content
+Content (272 words): a hero ("Free Financial Calculators Built for Every Indian"), "Why We Built PaisaBatao" (two paragraphs about competitors being outdated), three principle cards (Always Free / Always Accurate / Privacy First), a list of 9 calculators, and a disclaimer.
 
-5-word-shingle Jaccard similarity across 11 calculator pages:
+**It answers "what is this product" but not "who is responsible for this YMYL advice."** That second question is the one the QRG asks raters to answer for finance sites.
 
-| Pair | Similarity |
+| Missing | Why it matters |
 |---|---|
-| home-loan-emi ~ car-loan-emi | 0.03 |
-| car-loan-emi ~ personal-loan-emi | 0.02 |
-| home-loan-emi ~ personal-loan-emi | 0.02 |
-| All other pairs | ≤ 0.01 |
+| Any human name (founder, writer, reviewer) | Raters cannot assess expertise. The page reads like a template |
+| Credentials (CA/ICAI number, SEBI RIA, finance background) | Needed for YMYL Expertise |
+| Legal entity, city, founding date | Trust and accountability |
+| Editorial / review process with names and cadence | "Reviewed against CBDT guidelines" is unverifiable. CBDT also has no role in GST, PPF, FD or SIP |
+| Corrections policy | The site claims "Always Accurate", yet Section 4 lists 18 errors |
+| How the site makes money | Says "No ads cluttering your results", but git history shows an Ads review in progress (`AdPopup disabled for Ads review`) |
 
-- **No near-duplicate calculator pages.** The loan-specific EMI variants have their own copy.
-- **Topical overlap (minor cannibalisation):** /emi-calculator has a "5 Ways to Reduce Your Loan EMI" section that competes with /blog/home-loan-emi-tips. Shorten the calculator section to 2 lines and link to the post.
-- **Contact page duplicate signal:** /contact serves the **homepage `<title>`, homepage meta description and `canonical=https://www.paisabatao.in`**. Google is being told that /contact is a duplicate of the homepage, so the site's main contact/trust page may never be indexed. The same root-layout fallback appears on the 404 routes.
+Other issues: the title renders as "About PaisaBatao — ... | PaisaBatao" (brand twice), there is a nested `<main>` inside the layout `<main>`, and the page has no `AboutPage`/`Organization` schema with `founder`.
 
-### Templated metadata (`metadata_template.py`, 21 URLs)
-- `site_risk`: **low** | `templated_ratio`: **0.0** | `shared_cta_phrases`: **none**
-- Secondary: `brand_suffix_in_description` on /blog and /terms-of-use.
-- Duplicate brand in titles: "Financial Insights & Articles | PaisaBatao | PaisaBatao", "Privacy Policy | PaisaBatao | PaisaBatao", "Terms of Use | PaisaBatao | PaisaBatao" and "About PaisaBatao — ... | PaisaBatao". The page title already contains the brand and the layout template adds it again.
+**Is it why Google deprioritises the whole site?** It is one input, not the mechanism. A thin About page on its own does not stop crawling. But together with no authors, a homepage of 240 words with unsupported claims ("Trusted by Indian taxpayers", "0s Load Time"), and factual errors, it makes Google value the site's YMYL content less, and that value is what sets crawl demand.
 
-## 5. Readability
+## 4. Factual accuracy (YMYL): all figures recomputed
 
-| Page | Avg sentence length | Flesch Reading Ease | FK Grade |
-|---|---|---|---|
-| Calculators (range) | 10.0–13.8 | 53.7–69.2 | 6.5–8.5 |
-| Tax-regime blog | 11.8 | 67.4 | 6.8 |
-| Home-loan blog | 13.8 | 61.3 | 8.1 |
+### High severity
 
-- Readability is **good** for a general Indian audience. The target is FK grade 7–9 and every page meets it. 1–4 sentences per page run over 25 words, mostly in FAQs.
-- Homepage and About score lower (FRE 33–40), but that comes from list and badge fragments, not from complex prose.
-- Jargon (NAV, ITC, LTCG, 87A) is usually defined. LTCG and ITC are not defined where they first appear.
+| # | Page | Claim | Correct | Source file |
+|---|---|---|---|---|
+| 1 | /salary-calculator worked example | ₹10L CTC → "tax roughly ₹25,500", "in-hand ₹57,000–58,000/month" | Cash gross ₹8,15,600 − ₹75,000 std ded. = taxable ₹7,40,600, which is under ₹12L, so **tax = ₹0** (87A). In-hand ≈ **₹63,767/month**. Professional tax and employee PF are **not deductible** under the new regime, but the text deducts them before computing tax | `app/salary-calculator/page.tsx:73` |
+| 2 | /salary-calculator worked example | Components presented as a ₹10L CTC | Basic 4,00,000 + HRA 2,00,000 + Special 2,15,600 + Employer PF 48,000 + Gratuity 19,240 = **₹8,82,840**, not ₹10L | `page.tsx:66-70` |
+| 3 | /salary-calculator | "New Regime better if deductions below ₹3–3.75 lakh"; "At ₹10L CTC crossover ≈ ₹2.5–3 lakh" | Obsolete pre-2025 rule. At ₹10L CTC the new regime tax is ₹0, so the old regime cannot win. This contradicts the site's own income-tax FAQ. It is the same error the 14 Nov audit flagged, which was fixed on one page and left on this one | `page.tsx:83-85` |
+| 4 | /income-tax-calculator (engine) | New regime: `if (ti <= 1200000) return 0;` then full slab tax | **No 87A marginal relief.** For taxable income of ₹12,00,001–₹12,70,588 (salaried gross about ₹12.75L–₹13.46L), tax may not exceed the amount above ₹12L. Example: taxable ₹12.1L → site shows **₹63,960**, correct is **₹10,400**. This is a common salary band | `workers/income-tax.ts:99`, `IncomeTaxClient.tsx:82` |
+| 5 | /fd-calculator (FAQ x2, example note, UI label, engine) | TDS threshold ₹40,000 (₹50,000 seniors) | **₹50,000 (₹1,00,000 seniors)** for bank/PO interest from 1 Apr 2025 (Finance Act 2025). The engine also applies the threshold to **total interest over the whole tenure** instead of per financial year | `page.tsx:8,10,87`; `FDCalculatorClient.tsx:96`; `lib/calculators/fd.ts:47` |
+| 6 | /blog/gst-for-freelancers | "If you provide services to clients outside India (exports), you must register" | Wrong. Export of services is an inter-state supply, and inter-state service suppliers below ₹20L are exempt from compulsory registration (Notif. 10/2017-IT). Also omits the LUT requirement for zero-rating | `articles.ts:550` |
+| 7 | /blog/gst-for-freelancers | "Supply through e-commerce operators (like Upwork, Fiverr): registration mandatory irrespective of turnover" | Wrong for services. Service suppliers through an ECO below threshold are exempt (Notif. 65/2017-CT). Upwork and Fiverr clients are mostly overseas, so the work is export anyway | `articles.ts:555` |
+| 8 | /ppf-calculator table (still open) | Y5 ₹61,500 / ₹9,02,975; Y10 ₹1,15,900 / ₹21,27,448; Y15 interest ₹1,91,250 | Y5 **₹61,368 / ₹9,25,701**; Y10 **₹1,47,842 / ₹22,30,124**; Y15 interest **₹2,69,695**. The widget on the same page is correct | `app/ppf-calculator/page.tsx:69-71` |
+| 9 | /hra-calculator vs /blog/hra-exemption-guide | Calculator: 8 metros "as per Budget 2026". Blog: 4 metros (Delhi, Mumbai, Kolkata, Chennai) | **The two pages contradict each other.** A reviewer must confirm the FY 2026-27 rule against the notified Income-tax Rules, 2026. As I understand it, the expansion to 8 cities came through the Rules, not the Budget. Then date-scope both pages ("FY 2025-26: 4 cities; FY 2026-27: 8 cities") | `hra-calculator/page.tsx:9,108`; `articles.ts:608,612` |
 
-## 6. AI citation readiness: 50/100
+### Medium severity
 
-**Strengths**
-- `FAQPage` + `WebApplication` schema on calculators. Question-shaped H2/H3s.
-- Formulas are in plain text and easy to extract. Comparison tables are in HTML.
-- Dated source lines on GST, PPF, FD and HRA ("Rates current as of April 2026").
-
-**Weaknesses**
-- Sources are plain text with **no links** to cbic-gst.gov.in, incometax.gov.in, nsiindia.gov.in, rbi.org.in or amfiindia.com.
-- Factual errors make passages risky to quote. AI systems weigh agreement with other sources, and the wrong figures will disagree.
-- Blog posts cite no sources at all and contain no tables or quotable data blocks.
-- `Article.author` is an Organization, and there is no `reviewedBy` or `Person` entity.
-- Calculators have no visible "Last updated" and no `dateModified`.
-- The tax-regime article has no worked example (for instance, "₹15L salary: old ₹X vs new ₹Y"). That kind of passage is the one most likely to be cited.
-
-## 7. Content freshness
-
-| Issue | Evidence | Severity |
+| # | Page | Issue |
 |---|---|---|
-| **Publish dates earlier than the site's launch** | The listing shows 6 of 9 posts dated 10 Jan–10 Mar 2025. The domain is about 18 months old (launched around May 2025), so these dates are earlier than the site itself | **Critical (trust)** |
-| Date contradicts the title | "New vs Old Tax Regime ... FY 2026-27" says "Published: 1 Mar 2025". FY 2026-27 guidance could not exist then. The URL slug still says `-2025` | High |
-| Bulk "Updated" stamp | All 4 checked posts show "Updated: 20 Apr 2026" (the home-loan one has unchanged 2022–24 rate context), and `dateModified` is 2026-04-20 on each | High |
-| Listing not chronological | /blog order: 27 Apr 26, 24 Apr 26, 23 Apr 26, 1 Mar 25, 14 Feb 25, 20 Jan 25, 28 Feb 25, 10 Jan 25, 10 Mar 25 | Low |
-| No visible freshness on calculators | No "Last verified" line, apart from source footers on 4 pages | Medium |
-| GST, PPF and FD source lines | Dated April 2026 / Sept 2025. Good, keep these | Positive |
+| 10 | ITR posts (contradiction) | /how-to-file says ITR-1 "cannot be used if you have capital gains" and ITR-4 turnover is "up to ₹2 crore". /which-itr-form says ITR-1 allows LTCG 112A up to ₹1.25L and 44AD is ₹3 crore. Two posts on the same site give conflicting answers |
+| 11 | /blog/which-itr-form | 44AD ₹3 cr and 44ADA ₹75L are labelled "New for AY 2026-27". They took effect from FY 2023-24 (Budget 2023). LTCG-in-ITR-1 started with AY 2025-26 |
+| 12 | /blog/itr-filing-last-date-2026 | ITR-U 48-month window is credited to "Budget 2026". It came in Finance Act 2025 |
+| 13 | /blog/itr-filing-last-date-2026 | Late fee cited as "Income Tax Act 2025, Section 428, replacing 234F" for FY 2025-26 returns. That contradicts the sibling post, which says the 1961 Act applies to FY 2025-26. Use s.234F. The amounts (₹1,000 / ₹5,000) are correct |
+| 14 | /blog/itr-filing-last-date-2026, /which-itr-form | ITR-3/4 non-audit due date "31 Aug 2026 (Budget 2026)" and "two house properties in ITR-1 (new)". **Verify against the notified ITR forms and Finance Act 2026** and link the source |
+| 15 | /emi-calculator (still open) | Month 120: Interest ₹13,470 / Principal ₹12,565 should be **₹14,952 / ₹11,083**. Car-loan EMI per ₹1L "₹1,545–1,650" should be **₹1,584–1,686** (8.5–10.5%, 7 yrs) |
+| 16 | /blog/home-loan-emi-tips (still open) | "Repo hikes 2022–2024 pushing rates to 9–9.5%". The hikes ended Feb 2023 and RBI cut rates through 2025. The post is stamped "Updated 20 Apr 2026" but ignores the cuts |
+| 17 | /fd-calculator | Bank rate table "as of April 2026" (SBI 6.80%, Axis 7.10% at 1 yr) looks like 2024 pricing, before the 2025 repo cuts. Check against bank sites and add links. The worked example is slightly off: Y1 interest ₹37,248 (not ₹37,275), maturity **₹6,20,273** (not ₹6,20,368) |
 
-The QRG lists deceptive page information, including misleading dates, as an untrustworthy signal. Google also says outright that changing dates without making substantial changes is not a freshness signal. Use the real first-publish dates. Only change `dateModified` when the content has actually been revised, and say what changed.
+### Low severity
+- /gst-invoice-generator footer prints "Generated with **PaisaBatao.com**". The domain is .in (`GSTInvoiceClient.tsx:234`).
+- /blog/sip-vs-lumpsum has unsourced statistics ("outperformed SIPs in 80% of cases", "AMFI data shows ... rarely < 10%"). Unverifiable precise figures are a common sign of AI-generated content. Cite them or remove them.
+- /salary-calculator FAQ: "PF ... beyond ₹15,000 contribution is optional" is imprecise (it is about excluded employees at joining).
+- /blog/gst-for-freelancers: "GSTR-3B monthly" ignores the QRMP quarterly option.
 
-## 8. Brand trust signals
+### Verified correct
+New-regime slabs FY 2026-27 (0/4/8/12/16/20/24L), 87A ₹12L (new) and ₹12,500 up to ₹5L (old), standard deduction ₹75k/₹50k, cess 4%, PPF 7.1% (unchanged since Apr 2020; confirm the current quarter on NSI before each quarter), ELSS LTCG 12.5% above ₹1.25L, 80C ₹1.5L / ₹46,800 saving, GST 2.0 slabs and 56th Council dates (now fixed), composition ₹50L services (now fixed), DICGC ₹5L, s.234F amounts, SIP ₹23.2L example, HRA ₹14,000 example, EMI ₹26,035, home-loan tip figures, e-invoicing ₹5 cr.
 
-| Signal | Status | Notes |
-|---|---|---|
-| HTTPS | OK | |
-| Privacy policy | Present, but **inconsistent** | Says "We do not collect your name, email address" while /contact has a required Name + Email form. Contact email is hello@paisabatao.in, but /contact shows a **personal Gmail address**. Says no advertising cookies. Must be updated before AdSense/Ads goes live (git history mentions an Ads review) |
-| Terms of use | Present (/terms-of-use) | Has an "informational only" clause |
-| Disclaimer page | **404** | Disclaimer text exists only on /about and /terms-of-use |
-| Contact page | Present, **mis-canonicalised** | Canonical points to `/` and it uses the homepage title. No physical address, phone, business entity, GSTIN or grievance officer |
-| Who runs the site | **Unknown** | No legal entity, founder or city anywhere on the site |
-| Editorial / correction policy | Missing | Important for a site that claims "always accurate" |
+## 5. Calculator pages: FD, Salary and GST Invoice vs EMI, SIP and GST
+
+| Page | Prose | Formula | Worked example | Tables | FAQs | Sources line | Related guide link |
+|---|---|---|---|---|---|---|---|
+| EMI | ~450 | Yes | Yes (errors) | Yes | Yes | No | Yes |
+| SIP | ~470 | Yes | Yes | Yes | Yes | Yes | Yes |
+| GST | ~500 | Yes | Yes | Yes | Yes | Yes | Yes |
+| **FD** | ~560 | Yes | Yes (minor error) | 3 | 5 | Yes | Yes |
+| **Salary** | ~600 | No | Yes (**wrong**) | No | 5 | No | Yes |
+| **GST Invoice** | **~250** | n/a | **No** | **No** | 5 | **No** | **No** |
+| **Income Tax** | ~420 | **No** | **No** | Slab ref only | 7 | **No** | Yes |
+
+- **FD and Salary are not thinner** than the probably-indexed EMI/SIP/GST pages. Their problem is accuracy.
+- **GST Invoice is the thinnest tool page.** Add 400–600 words: a mandatory-fields checklist with a rule reference (CGST Rule 46), an intra- vs inter-state example (CGST+SGST vs IGST on ₹50,000 at 18%), HSN/SAC digit rules by turnover, a tax invoice vs bill of supply table, e-invoice/IRN thresholds, and a link to /blog/gst-for-freelancers once corrected.
+
+## 6. Income Tax calculator: missing the 500-word body section
+
+Confirmed. `app/income-tax-calculator/page.tsx` renders only `LastUpdatedBadge`, the widget (slab reference inside), 7 FAQs and 3 guide links. It has **no** body `<section>`, unlike FD, Salary, HRA, PPF, SIP, GST and EMI. This is the site's highest-stakes YMYL page. Add:
+1. How tax is computed: gross → standard deduction → slabs → 87A → **marginal relief** → surcharge → cess.
+2. Worked examples under both regimes at ₹10L, ₹15L and ₹25L, with the full arithmetic.
+3. An income-banded break-even table (₹15L ≈ ₹5.4L deductions, ₹20L ≈ ₹7L, and so on).
+4. Senior-citizen limits (old regime ₹3L / ₹5L), the surcharge table, and new-regime surcharge capped at 25%.
+5. Income-tax Act 2025 section mapping ("Sec 80C, now Sec XX"), checked by a named CA.
+6. Linked sources (incometax.gov.in, Finance Act 2026).
+Fix engine error #4 **before** publishing the example, or the example will disagree with the widget.
+
+## 7. Duplicate and boilerplate content
+
+- **Near-duplicates: none.** The highest 5-gram Jaccard similarity across 25 pages is 0.029 (privacy ~ terms). Tax blog ~ income-tax calculator is 0.021. Calculators are all ≤ 0.019.
+- **Boilerplate ratio** (nav + footer share of page text): /contact 68%, /home 44%, /about 42%, legal pages 33–35%, calculators 20–26%. High on the trust pages because their main content is short.
+- **Metadata templating** (`metadata_template.py`, 25 URLs): `site_risk` **low**, `templated_ratio` **0.0**, `shared_cta_phrases` **none**. Secondary: `brand_suffix_in_description` on /blog and /terms-of-use.
+- **Doubled brand in titles:** "Privacy Policy | PaisaBatao | PaisaBatao", "Terms of Use | PaisaBatao | PaisaBatao", "Financial Insights & Articles | PaisaBatao | PaisaBatao", "About PaisaBatao — ... | PaisaBatao". Drop "| PaisaBatao" from the page-level titles, because the layout template adds it.
+- **Content conflicts are a bigger problem than duplication:** HRA metros (#9), ITR form rules (#10), regime break-even (#3). Raters read contradictory YMYL advice on the same site as low trust.
+
+## 8. Trust pages
+
+- **Privacy policy** says "We do not collect: your name, email address", but /contact requires name and email and sends them to a third party (web3forms.com), which is not disclosed. It calls GA data "anonymised ... cannot identify you", which overstates GA4. It says no advertising cookies, which must change before Ads goes live. The contact email in the policy (hello@paisabatao.in) differs from the one on /contact (a personal Gmail address).
+- **/disclaimer** is still missing. The disclaimer shows only as a session modal (`DisclaimerModal`, a full-screen overlay on first visit) and on /about and /terms. Put a static disclaimer and "last verified" box in the page body instead.
+- **No publisher identity** anywhere: no entity, address, GSTIN or grievance contact.
+
+## 9. AI citation readiness: 45/100
+
+Strengths: FAQPage and WebApplication schema, question-shaped headings, plain-text formulas, HTML tables, dated source lines on 4 calculators.
+Weaknesses: sources are unlinked; internal contradictions (an AI system checking agreement between sources will see them); no `Person`/`reviewedBy`; blog posts have no tables or data blocks; the Income Tax page, the page most likely to be cited, has no worked example.
 
 ---
 
 ## Prioritised recommendations
 
-### P0: fix within one week (accuracy and trust blockers)
-1. **Correct every error in the Section 2 table.** Regenerate the PPF worked-example table from the calculator's own engine so the two can never drift apart again. Do the same for the EMI amortisation figures.
-2. **Fix the publish dates.** Use the real first-publish date of each post, which cannot be earlier than the domain launch. Drop the "Updated" stamp on posts that were not substantively changed. Rename `/blog/new-vs-old-tax-regime-2025` (301 redirect) or retitle it so URL, title and date agree.
-3. **Fix /contact metadata.** Give it its own `title`, `description` and `canonical=https://www.paisabatao.in/contact` (and check /about, /blog etc. have the same per-route metadata, which they do). Do the same on 404 routes, which should be `noindex` with no homepage canonical.
-4. **Replace the 3.75-lakh rule of thumb** with an income-banded break-even table, for example ₹10L: ₹4.5L, ₹15L: ₹5.4L, ₹20L: ₹7.1L, ₹25L and above: ₹8L.
-5. **Make privacy policy and contact consistent.** Use a domain email (hello@paisabatao.in) everywhere, disclose the data collected by the contact form, and add advertising-cookie language before any ad network goes live.
+### P0: this week (accuracy and indexability blockers)
+1. **Fix /contact canonical and title:** add `app/contact/layout.tsx` with metadata, and remove the default `alternates.canonical` from `app/layout.tsx`.
+2. **Fix the tax engine:** add 87A marginal relief to `workers/income-tax.ts` and the client fallback, and test at taxable ₹12.1L (expected ₹10,400).
+3. **Rewrite the salary worked example and rule of thumb** (#1–3).
+4. **FD TDS:** change to ₹50k / ₹1L in 5 places, and compute TDS per FY in `lib/calculators/fd.ts`.
+5. **Correct /blog/gst-for-freelancers** (#6, #7) and add LUT guidance.
+6. **Resolve the HRA metro contradiction** (#9) after verification.
+7. **Regenerate the PPF and EMI example tables from the calculator engines** (#8, #15) so they cannot drift.
+8. **Use real publish dates** (none earlier than April 2026) and only change `updatedAt` when content actually changes.
 
-### P1: fix within 30 days (the gap holding E-E-A-T back)
-6. **Name real people.** Add at least one named author (the founder, with a real bio, LinkedIn and relevant background) and one **named credentialed reviewer**, such as a Chartered Accountant with ICAI membership number or a SEBI-registered Investment Adviser with registration number. Put "Written by X · Reviewed by Y, CA · Last verified DD Mon YYYY" on every calculator and post.
-7. **Schema.** Add a `Person` author with `url`, `sameAs` and `jobTitle`. Use `reviewedBy` on calculators (`WebPage`) and `Article`. Give `Organization` `founder`, `foundingDate`, `sameAs`, `contactPoint` and `address`.
-8. **Rebuild /about** as a publisher page: who runs the site, the legal entity, city, team bios, an editorial process ("each rate change is checked against [named source] within 7 days by [name]"), a corrections policy, and how the site makes money.
-9. **Publish /disclaimer** and add a short per-page disclaimer box to every calculator.
-10. **Income Tax calculator:** add the missing 500+ word section. Cover the slab maths, a worked example under each regime, 87A marginal relief, surcharge and cess, and new Income-tax Act 2025 section mapping that a reviewer has checked.
+### P1: within 30 days (E-E-A-T, raises site-level crawl demand)
+9. Name a real author and a **named credentialed reviewer** (CA with ICAI number, or SEBI RIA). Show "Written by / Reviewed by / Last verified" on every calculator and post. Add `Person` schema with `reviewedBy`.
+10. Rebuild /about as a publisher page: people, entity, city, editorial process, corrections policy, how the site makes money. Add a /disclaimer page.
+11. Add the Income Tax body section (Section 6) and the GST Invoice body section (Section 5).
+12. Align the privacy policy with what the site actually does (contact form, web3forms, GA4, upcoming ads) and use one domain email everywhere.
+13. Reconcile the two ITR posts (#10–14) and link CBDT notifications.
 
-### P2: fix within 60–90 days (depth and citability)
-11. Expand the 3 sampled blog posts (and probably the rest) to 1,200–1,800 words, each with one worked computation, one table and 3 or more **linked** primary sources (CBIC, CBDT/incometax.gov.in, RBI, NSI, AMFI).
-12. Turn all "Source:" lines into hyperlinks and add a visible "Last verified" date to each calculator. Emit `dateModified` only when the verified content changes.
-13. Add first-hand experience content: anonymised reader case studies ("a ₹14L Pune salary: here is how the regime choice played out"), and ITR-portal screenshots in the filing guides.
-14. Homepage: add 300+ words on methodology and who is behind the site. Remove unsupported claims ("Trusted by...", "0s Load Time").
-15. Fix the doubled brand in titles (layout template plus page title), and remove "PaisaBatao" from the /blog and /terms-of-use descriptions.
-16. Cut the EMI-reduction section on /emi-calculator down to a link to the blog post.
+### P2: within 60–90 days
+14. Add a "Related articles" block to `app/blog/[slug]/page.tsx` and contextual in-body links from the homepage and calculators to /about and the blog posts.
+15. Expand the 5-tip, HRA, PPF-ELSS and GST-freelancer posts to 1,200–1,800 words, each with a worked computation, a table and 3+ linked primary sources.
+16. Homepage: add 300+ words on methodology and the people behind the site, and remove the "Trusted by" and "0s Load Time" claims.
+17. Fix the doubled brand in titles and the "PaisaBatao.com" footer on invoices.
+
+**Projected E-E-A-T after P0+P1:** about 55–62.
 
 ---
 
-## Structured findings (for audit-data.json, category "Content Quality")
+## Structured findings (audit-data.json, category "Content Quality")
 
 ```json
 {
   "category": "Content Quality",
-  "audit_date": "2026-11-14",
+  "audit_date": "2026-12-08",
   "scores": {
-    "content_quality": 48,
-    "eeat_total": 27,
-    "eeat": {"experience": 18, "expertise": 36, "authoritativeness": 15, "trustworthiness": 36},
-    "ai_citation_readiness": 50
+    "content_quality": 45,
+    "eeat_total": 24,
+    "eeat": {"experience": 15, "expertise": 32, "authoritativeness": 15, "trustworthiness": 30},
+    "ai_citation_readiness": 45
   },
-  "metadata_template": {"site_risk": "low", "templated_ratio": 0.0, "shared_cta_phrases": {}, "pages_checked": 21},
+  "metadata_template": {"site_risk": "low", "templated_ratio": 0.0, "shared_cta_phrases": {}, "pages_checked": 25},
+  "word_counts_main": {
+    "/": 240, "/about": 272, "/contact": 88, "/privacy-policy": 348, "/terms-of-use": 395,
+    "/fd-calculator": 776, "/salary-calculator": 778, "/gst-invoice-generator": 570, "/income-tax-calculator": 661,
+    "/emi-calculator": 641, "/sip-calculator": 658, "/gst-calculator": 684, "/hra-calculator": 774, "/ppf-calculator": 701,
+    "/blog/gst-for-freelancers": 486, "/blog/home-loan-emi-tips": 543, "/blog/how-to-file-itr-fy-2025-26": 1236,
+    "/blog/hra-exemption-guide": 515, "/blog/itr-filing-last-date-2026": 1126, "/blog/ppf-vs-elss": 529,
+    "/blog/which-itr-form-to-file-ay-2026-27": 1224, "/blog/new-vs-old-tax-regime-2025": 562, "/blog/sip-vs-lumpsum": 519
+  },
   "findings": [
-    {"id": "no-named-authors", "severity": "critical", "pages": ["all"], "detail": "No human author or reviewer anywhere; Article.author is Organization"},
-    {"id": "backdated-publish-dates", "severity": "critical", "pages": ["/blog"], "detail": "6/9 posts dated Jan-Mar 2025, before domain launch; FY 2026-27 article dated 1 Mar 2025"},
-    {"id": "factual-errors-ymyl", "severity": "high", "pages": ["/ppf-calculator", "/emi-calculator", "/gst-calculator", "/blog/new-vs-old-tax-regime-2025", "/income-tax-calculator", "/blog/home-loan-emi-tips"], "detail": "PPF table vs widget mismatch; ELSS LTCG 10% (now 12.5%); insurance and restaurants mis-slabbed under GST 2.0; 3.75L regime breakeven obsolete; EMI amortisation month-120 split wrong"},
-    {"id": "contact-canonical-homepage", "severity": "high", "pages": ["/contact"], "detail": "canonical=https://www.paisabatao.in and homepage title/description"},
-    {"id": "privacy-policy-inconsistency", "severity": "high", "pages": ["/privacy-policy", "/contact"], "detail": "Claims no name/email collected while contact form requires both; email mismatch (domain vs personal Gmail)"},
-    {"id": "disclaimer-404", "severity": "medium", "pages": ["/disclaimer"], "detail": "No standalone disclaimer; only SIP calculator has a per-page caveat"},
-    {"id": "about-page-no-people", "severity": "high", "pages": ["/about"], "detail": "No founder, entity, address, credentials or editorial policy"},
-    {"id": "legal-framework-currency", "severity": "medium", "pages": ["/hra-calculator", "/fd-calculator", "/income-tax-calculator", "/blog/new-vs-old-tax-regime-2025"], "detail": "Cites Income Tax Act 1961 sections for FY 2026-27; verify against Income-tax Act 2025"},
-    {"id": "income-tax-calc-thin", "severity": "medium", "pages": ["/income-tax-calculator"], "detail": "No formula/worked-example section unlike other calculators"},
-    {"id": "blog-thin-ymyl", "severity": "medium", "pages": ["/blog/*"], "detail": "Posts ~490-545 words, no sources, no tables, no worked computations"},
-    {"id": "homepage-thin", "severity": "low", "pages": ["/"], "detail": "~240 words; unsupported 'Trusted by' claim"},
-    {"id": "bulk-updated-stamp", "severity": "medium", "pages": ["/blog/*"], "detail": "All checked posts dateModified 2026-04-20 without substantive changes"},
-    {"id": "sources-unlinked", "severity": "medium", "pages": ["calculators"], "detail": "Source lines are plain text, no hyperlinks to primary sources"},
-    {"id": "duplicate-brand-in-title", "severity": "low", "pages": ["/blog", "/privacy-policy", "/terms-of-use", "/about"], "detail": "'| PaisaBatao | PaisaBatao'"},
-    {"id": "near-duplicate-calculators", "severity": "none", "pages": ["calculators"], "detail": "Max 5-gram Jaccard 0.03 - no duplication issue"},
-    {"id": "readability", "severity": "none", "pages": ["all"], "detail": "FK grade 6.5-8.5, FRE 53-69 - good"}
+    {"id": "contact-canonical-homepage", "severity": "critical", "pages": ["/contact"], "detail": "'use client' page without metadata inherits root canonical https://www.paisabatao.in/ and homepage title"},
+    {"id": "no-named-authors", "severity": "critical", "pages": ["all"], "detail": "No human author/reviewer; Article.author is Organization"},
+    {"id": "backdated-publish-dates", "severity": "critical", "pages": ["/blog/*"], "detail": "6/9 posts dated Jan-Mar 2025; repo first commit 2026-04-07; bulk updatedAt 2026-04-20"},
+    {"id": "tax-engine-no-marginal-relief", "severity": "high", "pages": ["/income-tax-calculator"], "detail": "New regime lacks 87A marginal relief; taxable 12.1L shows 63,960 vs correct 10,400"},
+    {"id": "salary-example-wrong", "severity": "high", "pages": ["/salary-calculator"], "detail": "Tax 25,500 should be 0; in-hand ~63,767 not 57-58k; components sum 8.83L not 10L; obsolete 3-3.75L rule"},
+    {"id": "fd-tds-threshold-outdated", "severity": "high", "pages": ["/fd-calculator"], "detail": "40k/50k should be 50k/1L since FY 2025-26; engine applies threshold to total tenure interest"},
+    {"id": "gst-freelancer-registration-errors", "severity": "high", "pages": ["/blog/gst-for-freelancers"], "detail": "Exports and ECO services wrongly stated as mandatory registration; LUT omitted"},
+    {"id": "ppf-table-wrong", "severity": "high", "pages": ["/ppf-calculator"], "detail": "Y5/Y10/Y15 rows wrong; unchanged since 2026-11-14"},
+    {"id": "hra-metro-contradiction", "severity": "high", "pages": ["/hra-calculator", "/blog/hra-exemption-guide"], "detail": "8 metros vs 4 metros; verify Income-tax Rules 2026; 'Budget 2026' attribution doubtful"},
+    {"id": "about-page-generic", "severity": "high", "pages": ["/about"], "detail": "No people, credentials, entity, editorial or corrections policy; 'No ads' claim conflicts with Ads plan"},
+    {"id": "itr-posts-contradict", "severity": "medium", "pages": ["/blog/how-to-file-itr-fy-2025-26", "/blog/which-itr-form-to-file-ay-2026-27", "/blog/itr-filing-last-date-2026"], "detail": "ITR-1 CG and ITR-4 2cr vs 3cr conflict; 44AD/44ADA mislabeled new; ITR-U credited to Budget 2026; s.428 vs 234F"},
+    {"id": "income-tax-calc-no-body", "severity": "medium", "pages": ["/income-tax-calculator"], "detail": "No formula/worked-example section unlike all other calculators"},
+    {"id": "gst-invoice-thin", "severity": "medium", "pages": ["/gst-invoice-generator"], "detail": "~250 words prose; rest is form UI"},
+    {"id": "emi-example-errors", "severity": "medium", "pages": ["/emi-calculator"], "detail": "Month-120 split and car-loan range wrong; unchanged"},
+    {"id": "stale-rate-context", "severity": "medium", "pages": ["/blog/home-loan-emi-tips", "/fd-calculator"], "detail": "Ignores 2025 RBI cuts; FD bank table likely 2024 rates"},
+    {"id": "privacy-policy-inconsistency", "severity": "medium", "pages": ["/privacy-policy", "/contact"], "detail": "Claims no name/email collected; web3forms undisclosed; Gmail vs domain email"},
+    {"id": "weak-internal-linking", "severity": "medium", "pages": ["/blog/*", "/about", "/contact", "/privacy-policy", "/terms-of-use"], "detail": "Posts get 2 body links, no cross-linking; trust pages footer-only"},
+    {"id": "blog-thin-ymyl", "severity": "medium", "pages": ["/blog/*"], "detail": "6/9 posts 486-562 words; none cite sources; index status not explained by length"},
+    {"id": "disclaimer-missing", "severity": "medium", "pages": ["/disclaimer"], "detail": "Only session modal plus /about and /terms"},
+    {"id": "duplicate-brand-in-title", "severity": "low", "pages": ["/blog", "/privacy-policy", "/terms-of-use", "/about"], "detail": "Brand appears twice"},
+    {"id": "invoice-wrong-domain", "severity": "low", "pages": ["/gst-invoice-generator"], "detail": "'PaisaBatao.com' on generated invoices"},
+    {"id": "near-duplicate-content", "severity": "none", "pages": ["all"], "detail": "Max 5-gram Jaccard 0.029"}
   ]
 }
 ```

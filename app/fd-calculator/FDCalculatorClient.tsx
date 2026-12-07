@@ -17,7 +17,7 @@ const COMPOUNDING_OPTIONS: { label: string; value: CompoundingFrequency }[] = [
   { label: "Yearly", value: "yearly" },
 ];
 
-export default function FDCalculatorClient() {
+export default function FDCalculatorClient({ showH1 }: { showH1?: boolean } = {}) {
   const [fdMode, setFdMode] = useState<"fd" | "rd">("fd");
   const [principal, setPrincipal] = useState(100000);
   const [monthlyRD, setMonthlyRD] = useState(5000);
@@ -55,8 +55,8 @@ export default function FDCalculatorClient() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Investment" }, { label: "FD / RD Calculator" }]} />
-      <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">FD / RD Calculator</h1>
-      <p className="text-gray-500 text-sm mb-6">Calculate maturity amount for Fixed Deposits and Recurring Deposits.</p>
+      {showH1 !== false && <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">FD / RD Calculator</h1>}
+      {showH1 !== false && <p className="text-gray-500 text-sm mb-6">Calculate maturity amount for Fixed Deposits and Recurring Deposits.</p>}
 
       <div className="flex flex-col lg:flex-row gap-6">
         <div className="hidden xl:flex flex-col items-center pt-2"><AdSlot slot="fd-left" format="rectangle" /></div>
@@ -93,7 +93,7 @@ export default function FDCalculatorClient() {
                 </div>
                 <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-700">
                   <input type="checkbox" checked={includeTDS} onChange={(e) => setIncludeTDS(e.target.checked)} className="accent-brand-600" />
-                  Include TDS deduction (10% on interest &gt; ₹40,000)
+                  Include TDS deduction (10% on interest &gt; ₹50,000)
                 </label>
               </>
             )}

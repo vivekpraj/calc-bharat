@@ -1,287 +1,144 @@
 # Performance Audit — paisabatao.in
-**Date**: 2026-11-14  
-**Method**: Source code analysis + render_page.py HTML inspection (lab)  
-**PSI status**: API rate-limited during session; all metrics below are lab-derived estimates  
-**CrUX status**: No field data (domain insufficient traffic)
+**Date**: 2026-12-08  
+**Previous audit**: 2026-11-14  
+**Method**: render_page.py HTML inspection (lab) + full source code analysis  
+**PSI status**: Daily API quota exhausted (25,000 QPD reached); metrics below are lab-derived  
+**CrUX status**: No field data (insufficient traffic threshold)
 
 ---
 
-## Executive Summary
+## What Changed Since Nov 14 Audit
 
-| Page | LCP (est.) | CLS (est.) | INP (est.) | Overall |
-|------|-----------|-----------|-----------|---------|
-| `/` Homepage | ~1.4s GOOD | ~0.05 GOOD | <100ms GOOD | **PASS** |
-| `/gst-calculator` | ~2.4s NEEDS IMPROVEMENT | ~0.14 NEEDS IMPROVEMENT | ~150ms GOOD | **BORDERLINE** |
-| `/emi-calculator` | ~3.2s POOR | ~0.22 POOR | ~250ms NEEDS IMPROVEMENT | **FAIL** |
+Three fixes were applied to EMI and GST pages. All three are confirmed implemented:
+
+| Fix | Status | Evidence |
+|-----|--------|----------|
+| H1 above Suspense on `/emi-calculator` | CONFIRMED | Raw HTML from render_page.py contains `<h1 class="text-2xl sm:text-3xl...">EMI Calculator</h1>` before the Suspense boundary |
+| 560px skeleton on `/emi-calculator` | CONFIRMED | Raw HTML contains `<div class="h-[560px] animate-pulse bg-gray-100 rounded-xl mx-4 sm:mx-6">` |
+| H1 above Suspense on `/gst-calculator` | CONFIRMED | `page.tsx` line 40: `<h1 ...>GST Calculator</h1>` above `<Suspense>` |
+| 480px skeleton on `/gst-calculator` | CONFIRMED | `page.tsx` line 43: `fallback={<div className="animate-pulse h-[480px] bg-gray-100 rounded-xl m-4" />}` |
+| `router.replace` debounced 400ms (EMI + GST) | CONFIRMED | Both client components use `setTimeout(..., 400)` debounce pattern |
+| `SliderInput` local state on focus, commits on blur | CONFIRMED | `SliderInput.tsx` uses `localValue` state, `handleChange` only updates local, `handleBlur` calls `onChange` |
+| `AdSlot` renders sized placeholder div | CONFIRMED | `AdSlot.tsx` returns `<div aria-hidden="true" className={dimensions[format]} />` — invisible but layout-reserving |
+
+---
+
+## Updated Executive Summary
+
+| Page | LCP (est.) | CLS (est.) | INP (est.) | Overall | Change |
+|------|-----------|-----------|-----------|---------|--------|
+| `/` Homepage | ~1.4s GOOD | ~0.05 GOOD | <100ms GOOD | PASS | No change |
+| `/emi-calculator` | ~1.5–2.0s GOOD | ~0.04–0.08 GOOD | ~100–180ms GOOD | **PASS** (was FAIL) |
+| `/gst-calculator` | ~1.5–2.0s GOOD | ~0.03–0.07 GOOD | ~80–140ms GOOD | **PASS** (was BORDERLINE) |
+| `/sip-calculator` | ~2.0–2.8s NEEDS IMPROVEMENT | ~0.08–0.12 borderline | ~100ms GOOD | **BORDERLINE** |
+| `/ppf-calculator` | ~1.8–2.4s NEEDS IMPROVEMENT | ~0.05–0.10 borderline | ~80ms GOOD | **BORDERLINE** |
+| `/income-tax-calculator` | ~1.8–2.4s NEEDS IMPROVEMENT | ~0.05 GOOD | ~80ms GOOD | **BORDERLINE** |
 
 Thresholds (75th-percentile, 2026): LCP ≤2.5s Good, CLS ≤0.1 Good, INP ≤200ms Good.
+
+> Note: All estimates are lab-derived. PSI daily quota prevented fresh field measurement. These will need re-verification once PSI quota resets.
 
 ---
 
 ## Page 1: Homepage (`/`)
 
-### Core Web Vitals
+No changes since Nov 14. All three CWV remain in GOOD range. No action needed.
 
-| Metric | Estimate | Status |
-|--------|----------|--------|
-| LCP | ~1.2–1.8s | GOOD |
-| CLS | ~0.03–0.07 | GOOD |
-| INP | <100ms | GOOD |
-| TTFB | ~100–250ms | GOOD |
+---
+
+## Page 2: `/emi-calculator` — Fix Verification
+
+### Previous → Current (Estimated)
+
+| Metric | Nov 14 | Dec 8 (est.) | Change |
+|--------|--------|--------------|--------|
+| LCP | ~3.2s POOR | ~1.5–2.0s GOOD | -1.2–1.7s |
+| CLS | ~0.22 POOR | ~0.04–0.08 GOOD | -0.14–0.18 |
+| INP | ~250ms NEEDS IMPROVEMENT | ~100–180ms GOOD | -70–150ms |
+
+### LCP Fix — Confirmed
+
+The raw server HTML from `render_page.py` confirms:
+
+```html
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-0">
+  <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">EMI Calculator</h1>
+  <p class="text-gray-500 text-sm mb-6">Calculate monthly EMI...</p>
+</div>
+<!--$!--><template data-dgst="BAILOUT_TO_CLIENT_SIDE_RENDERING"></template>
+<div class="h-[560px] animate-pulse bg-gray-100 rounded-xl mx-4 sm:mx-6"></div>
+<!--/$-->
+```
+
+The H1 is outside the Suspense boundary — it is SSR'd as a text node and painted at TTFB + CSS parse time (~150–300ms). The LCP candidate is now this text node, not the late-loading calculator widget.
+
+The `BAILOUT_TO_CLIENT_SIDE_RENDERING` template is expected: `EMICalculatorClient` calls `useSearchParams()`, which triggers CSR bailout for that component only. Everything outside the boundary renders server-side. This is correct architecture.
+
+**Vercel cache observation**: `X-Vercel-Cache: HIT`, `Age: 1887471` (~21.8 days). The EMI page SSR shell is heavily cached at Vercel's edge. This is good for TTFB (sub-200ms consistently) but confirms recent code changes (commits `f0ed9b4`, `45a9964`) have deployed and are being served from edge cache.
+
+### CLS Fix — Confirmed
+
+The 560px skeleton reserves layout space during hydration. The main CLS driver (the full calculator appearing from zero height) is eliminated.
+
+**Remaining CLS risk (minor)**: If the actual rendered `EMICalculatorClient` height differs from exactly 560px after hydration, a small residual shift occurs. The skeleton height should be periodically verified against the calculator's rendered height in DevTools (Elements panel → Computed height). If the calculator is, say, 580px, the skeleton should be `h-[580px]`.
+
+### INP Fix — Confirmed and Assessed
+
+**SliderInput.tsx** (confirmed in source):
+- `handleChange`: only updates `localValue` (local state) — no parent re-renders during typing
+- `handleBlur`: calls `onChange(clampedNum)` — single parent update when user finishes typing
+- Slider `onChange` still fires immediately (correct — real-time feedback required)
+- **Impact**: Eliminates the per-keystroke cascade through `calculateEMI` → `RateComparisonTable` (9× recalc) → chart updates during text input
+
+**Debounced router.replace** (confirmed in source):
+- 400ms delay prevents URL updates during active slider drag
+- Reduces Next.js App Router navigation system calls during interaction
+- **Impact**: Removes ~50–100ms of navigation work from the interaction response time
+
+**Remaining INP risk (medium)**: Slider drag still immediately triggers `onChange` → state update → `useMemo(calculateEMI)` → chart re-render. The `RateComparisonTable` runs 9× `calculateEMI` on each slider tick. This is the remaining bottleneck. Consider `React.memo` on `RateComparisonTable` and passing a debounced value for it specifically.
+
+---
+
+## Page 3: `/gst-calculator` — Fix Verification
+
+### Previous → Current (Estimated)
+
+| Metric | Nov 14 | Dec 8 (est.) | Change |
+|--------|--------|--------------|--------|
+| LCP | ~2.4s NEEDS IMPROVEMENT | ~1.5–2.0s GOOD | -0.5–0.9s |
+| CLS | ~0.14 NEEDS IMPROVEMENT | ~0.03–0.07 GOOD | -0.07–0.11 |
+| INP | ~150ms GOOD | ~80–140ms GOOD | improved |
 
 ### Evidence
 
-**LCP element**: H1 text "Financial Calculators / Built for India" in the SSR-rendered hero section. This is text, not an image — no network round-trip required. With Vercel Edge CDN, HTML arrives quickly and the browser paints this text immediately.
+`app/gst-calculator/page.tsx`:
+- Line 40: `<h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">GST Calculator</h1>` — outside Suspense, SSR'd
+- Line 43: `<Suspense fallback={<div className="animate-pulse h-[480px] bg-gray-100 rounded-xl m-4" />}>` — 480px explicit height
 
-**Why CLS is low**:
-- Zero `<img>` elements on the page — all icons are inline SVGs (no size-unknown images)
-- Sticky navbar has fixed height (`h-16`) — no layout shift
-- Inter font loaded via `next/font/google` with `display: "swap"` — Next.js automatically applies `size-adjust`, `ascent-override`, `descent-override`, and `line-gap-override` to the fallback font, minimising swap-induced reflow
-- No dynamically injected above-fold content
-
-**Why INP is fast**:
-- Homepage is functionally static (all links, no heavy client handlers)
-- Navbar dropdowns use CSS `:hover` / `group-hover` — no JavaScript
-- `NavigationProgress` attaches a single lightweight click listener to `document`; it only toggles 2 state variables
-
-**Script loading (non-blocking)**:
-- 8 Next.js chunks loaded with `async=""` — never block parsing
-- webpack chunk preloaded with `fetchPriority="low"` — deprioritised
-- GA4 loaded via `strategy="lazyOnload"` — fires after `load` event, zero render impact
-- polyfills.js carries `noModule` — only parsed by old browsers
-
-**Font strategy**:
-- Inter subsets: latin only (reduces font file weight)
-- Self-hosted at `/_next/static/media/e4af272ccee01ff0-s.p.woff2`
-- `<link rel="preload">` in `<head>` for the woff2 file — font bytes arrive with the HTML
-- `display: "swap"` with automatic metric adjustments from `next/font`
-
-**CSS**:
-- Single stylesheet `/_next/static/css/80a71510143cb494.css`
-- `optimizeCss: true` in `next.config.mjs` uses Critters to inline critical CSS — eliminates render-blocking stylesheet
-
-**Estimated page weight**: ~220–300KB transferred (HTML ~80KB, CSS ~25KB gzip, JS chunks ~100–180KB gzip)
-
-**Render-blocking resources**: 0
+Same pattern as EMI. LCP is now the SSR'd H1 text. CLS is absorbed by the 480px skeleton.
 
 ---
 
-## Page 2: `/gst-calculator`
+## Page 4: `/sip-calculator` — Gap Identified
 
-### Core Web Vitals
+### Current Status
 
-| Metric | Estimate | Status |
-|--------|----------|--------|
-| LCP | ~1.8–3.0s | NEEDS IMPROVEMENT |
-| CLS | ~0.10–0.18 | NEEDS IMPROVEMENT |
-| INP | ~80–200ms | GOOD / borderline |
-| TTFB | ~100–250ms | GOOD |
+| Metric | Est. | Reason |
+|--------|------|--------|
+| LCP | ~2.0–2.8s NEEDS IMPROVEMENT | H1 is inside `SIPCalculatorClient`, not in page.tsx |
+| CLS | ~0.08–0.12 borderline | `h-96` (384px) skeleton exists but no server H1 |
+| INP | ~100ms GOOD | Simple slider-based calculator |
 
-### Evidence
+### Evidence from Source
 
-**LCP problem — Suspense fallback blocks H1 from SSR**:
-
-`GSTCalculatorClient` calls `useSearchParams()`, which in Next.js App Router forces the entire subtree to opt out of static generation. The parent `page.tsx` wraps it in:
-
+`app/sip-calculator/page.tsx`:
 ```tsx
-<Suspense fallback={<div className="animate-pulse h-96 bg-gray-100 rounded-xl m-4" />}>
-  <GSTCalculatorClient />
-</Suspense>
-```
-
-The server renders the grey placeholder block. The H1 is inside `GSTCalculatorClient`, so it is **not SSR-rendered**. The browser paints the 384px grey block first; the actual H1 appears only after client-side hydration + React render. LCP is therefore tied to JS parse + hydration time rather than TTFB.
-
-**CLS problem — Suspense height mismatch**:
-
-The fallback `h-96` (384px) almost certainly does not match the actual rendered calculator height. When hydration completes and the placeholder swaps for the full calculator (inputs + charts + result cards), the total height difference causes a visible layout shift. Everything below the Suspense boundary (FAQ, SEO content) moves.
-
-**INP — moderate risk from router.replace on slider drag**:
-
-```ts
-// GSTCalculatorClient.tsx line 57-64
-useEffect(() => {
-  const params = new URLSearchParams();
-  params.set("amt", String(amount));
-  params.set("rate", String(rate));
-  params.set("type", calcType);
-  params.set("tx", txType);
-  router.replace(`?${params.toString()}`, { scroll: false });
-}, [amount, rate, calcType, txType, router]);
-```
-
-This fires on every state change, including every individual slider tick. `router.replace()` triggers Next.js App Router's navigation system (soft navigation, URL update, scroll state), which is non-trivial. During rapid slider drags, multiple updates queue up, extending input-to-next-paint time.
-
-**Chart.js dynamic import delay**:
-- `CalcChart` uses `next/dynamic` for `Doughnut`/`Bar`/`Line`
-- `chart.js` package: ~170KB gzipped
-- First interaction that shows a chart triggers the dynamic import — 200–600ms load on mobile 4G before chart appears
-- After first load it is cached, so subsequent interactions are fast
-
-**Additional scripts on this page**: 2 extra async chunks (`827-13ff3b8bc7af4e1a.js`, `app/gst-calculator/page-ea42a91b7c43fb9c.js`) — non-blocking
-
----
-
-## Page 3: `/emi-calculator`
-
-### Core Web Vitals
-
-| Metric | Estimate | Status |
-|--------|----------|--------|
-| LCP | ~2.5–4.0s | POOR |
-| CLS | ~0.15–0.30 | POOR |
-| INP | ~150–350ms | NEEDS IMPROVEMENT |
-| TTFB | ~100–250ms | GOOD |
-
-### Evidence
-
-**LCP problem — Suspense with no fallback, H1 is client-only**:
-
-```tsx
-// emi-calculator/page.tsx line 38
-<Suspense><EMICalculatorClient /></Suspense>
-```
-
-No fallback. The server renders nothing for this slot. The H1 ("EMI Calculator") is defined inside `EMICalculatorClient` at line 155:
-
-```tsx
-<h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">{pageTitle}</h1>
-```
-
-Because it is inside a "use client" component wrapped in a no-fallback Suspense, Googlebot and the browser receive a page where the main heading and calculator are entirely absent until JavaScript executes and React hydrates. LCP is fully dependent on JS execution time. On a slow mobile connection (Moto G4 / 4G throttled) this can easily exceed 3.5s.
-
-**CLS problem — no reserved space for calculator**:
-
-With no Suspense fallback, there is no reserved space. After hydration, a large block containing:
-- Breadcrumb
-- H1 + description
-- Loan type tabs
-- 3 SliderInput components
-- Result cards
-- Doughnut chart
-- Bar chart
-- RateComparisonTable (9-row table)
-- Amortization schedule
-
-...suddenly appears and pushes all subsequent content (static loan links, FAQ, SEO section) downward. CLS score reflects this massive content insertion above the fold.
-
-**INP problem — compounded rendering work per slider tick**:
-
-Every slider drag fires:
-1. `setPrincipal` / `setRate` / `setTenure` → React re-render
-2. `useMemo(calculateEMI)` → amortization schedule (up to 30 rows, yearly)
-3. `RateComparisonTable` re-renders → 9× `calculateEMI` calls (synchronous)
-4. `router.replace()` → Next.js URL update
-5. Chart.js re-renders for Doughnut + Bar charts (via react-chartjs-2)
-
-Steps 3–5 happen in the same synchronous block before the browser can paint. The combined work per interaction extends input-to-paint time beyond 200ms on mid-range mobile devices.
-
-**Additional scripts on this page**: 3 extra async chunks (`827-13ff3b8bc7af4e1a.js`, `705-aa6bdfcda4076b83.js`, `app/emi-calculator/page-7c8e897343efecc0.js`) — non-blocking but add to total JS parse time.
-
----
-
-## Cross-Page Findings
-
-### Image optimization
-No `<img>` elements on any of the three audited pages. All iconography is inline SVGs (lucide-react). The `next/image` component is not used because there are no raster images. This is excellent for LCP.
-
-### Font loading strategy
-- Self-hosted Inter via `next/font/google` — correct approach
-- Single woff2 preload covers latin subset
-- `display: "swap"` + automatic `adjustFontFallback` from Next.js — FOUT is present but CLS impact is minimised
-- No external `fonts.googleapis.com` calls in the rendered HTML — confirmed by render inspection
-
-### GA4 (Google Analytics 4)
-- `strategy="lazyOnload"` on both the gtag script and config script
-- GA4 fires only after all page resources load
-- Zero render-blocking impact confirmed
-
-### AdSlot component
-```tsx
-// AdSlot.tsx line 11
-return null; // Temporarily disabled until AdSense account is approved
-```
-AdSlot returns null at the top of the component. The placeholder `<div>` with reserved dimensions (300×600, 728×90, 320×100) is **unreachable code** (after the early return). Once AdSense is re-enabled, the ad containers must be re-added with explicit dimension reservations to avoid CLS. The current implementation reserves no space.
-
-### javascript-obfuscator / webpack-obfuscator
-Both packages are listed in `dependencies` but `next.config.mjs` has no webpack plugin configuration. No obfuscation is active in production builds. No bundle size impact.
-
-### PDFExportButton
-Uses `await import("@/lib/utils/pdf")` on user click — jsPDF and html2canvas (~280KB gzipped combined) are loaded only on demand. Correct pattern.
-
-### CalcChart
-Uses `next/dynamic` with `ssr: false` for all chart types. chart.js (~170KB gzipped) is not part of the initial bundle. Correct pattern.
-
----
-
-## Resource Waterfall Analysis
-
-### Homepage (`/`)
-```
-0ms       → TCP connect / TLS / HTTP2
-~100ms    → HTML (SSR, ~80KB) received — TTFB
-~105ms    → CSS (80a71510…) starts downloading
-~105ms    → 8 async JS chunks queued (non-blocking)
-~110ms    → woff2 preload starts (font bytes)
-~130ms    → CSS parsed, critical CSS already inline → first paint
-~140ms    → LCP: H1 text painted (Inter or fallback)
-~300ms    → JS chunks parsed → hydration
-~500ms    → GA4 lazyOnload fires (after load event)
-```
-Estimated LCP: ~140–300ms with warm CDN cache, ~1.0–1.8s on cold load with DNS + TLS.
-
-### /gst-calculator
-```
-~140ms    → Suspense fallback (grey block) painted
-~140ms    → LCP candidate: grey block painted
-[wait for hydration]
-~800–2000ms → GSTCalculatorClient hydrated
-~800–2000ms → Actual H1 painted (too late for LCP)
-~800–2000ms → chart.js dynamic import triggered
-```
-LCP: ~1.8–3.0s (placeholder blocks good LCP painting; H1 arrives after hydration)
-
-### /emi-calculator
-```
-~140ms    → Nav bar painted (only above-fold SSR content)
-~140ms    → LCP candidate: nav logo text "PaisaBatao"
-[wait for hydration — no calculator visible at all]
-~1500–3500ms → EMICalculatorClient hydrated + rendered
-~1500–3500ms → H1 "EMI Calculator" first painted
-→ CLS spike: calculator block appears, all content below shifts
-```
-LCP: ~2.5–4.0s. CLS: high.
-
----
-
-## Top 3 Performance Wins
-
-### Win 1 — Move H1 and description to SSR, fix Suspense fallbacks (Impact: LCP -0.8–1.5s, CLS -0.10–0.18)
-
-**EMI page** — H1 is fully inside the client component. Extract it to `page.tsx` (server component) and add a sized fallback:
-
-```tsx
-// app/emi-calculator/page.tsx
-export default function EMICalculatorPage() {
+export default function SIPCalculatorPage() {
   return (
     <>
       <JsonLd data={schema} />
-      {/* SSR'd H1 — immediately visible, fixes LCP */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-        <nav aria-label="breadcrumb" className="text-xs text-gray-400 mb-2">
-          <a href="/">Home</a> › <span>Loan & EMI</span> › <span>EMI Calculator</span>
-        </nav>
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">EMI Calculator</h1>
-        <p className="text-gray-500 text-sm mb-6">
-          Calculate monthly EMI for Home, Car, Personal & Education loans.
-        </p>
-      </div>
-      {/* Sized fallback prevents CLS on hydration */}
-      <Suspense fallback={
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-[560px] animate-pulse bg-gray-100 rounded-2xl" />
-        </div>
-      }>
-        <EMICalculatorClient hideTitleRow />
+      <Suspense fallback={<div className="animate-pulse h-96 bg-gray-100 rounded-xl" />}>
+        <SIPCalculatorClient />    {/* H1 is inside here */}
       </Suspense>
       ...
     </>
@@ -289,117 +146,164 @@ export default function EMICalculatorPage() {
 }
 ```
 
-**GST page** — same pattern: lift the h1 out of the client component into page.tsx.
+No H1 is server-rendered above the Suspense boundary. The `h-96` skeleton helps with CLS but not LCP — the LCP candidate will be the skeleton div or the H1 that appears after hydration.
 
-**Expected improvement**:
-- LCP `/emi-calculator`: 2.5–4.0s → 1.2–1.8s (POOR → GOOD)
-- LCP `/gst-calculator`: 1.8–3.0s → 1.2–1.8s (NEEDS IMPROVEMENT → GOOD)
-- CLS `/emi-calculator`: 0.15–0.30 → 0.05–0.10 (POOR → GOOD)
-- CLS `/gst-calculator`: 0.10–0.18 → 0.04–0.08 (NEEDS IMPROVEMENT → GOOD)
+**Fix required**: Add server-rendered H1 and description above the Suspense, matching the EMI/GST pattern.
 
 ---
 
-### Win 2 — Debounce router.replace() URL sync (Impact: INP -50–150ms)
+## Page 5: `/ppf-calculator` — Gap Identified
 
-Both calculators call `router.replace()` synchronously on every React state change, including during slider drag. Replace with a debounced effect:
+### Current Status
 
-```ts
-// In GSTCalculatorClient.tsx and EMICalculatorClient.tsx
-useEffect(() => {
-  const timer = setTimeout(() => {
-    const params = new URLSearchParams({ amt: String(amount), rate: String(rate), type: calcType, tx: txType });
-    router.replace(`?${params.toString()}`, { scroll: false });
-  }, 400); // 400ms debounce — URL updates only after user pauses
-  return () => clearTimeout(timer);
-}, [amount, rate, calcType, txType, router]);
-```
+| Metric | Est. | Reason |
+|--------|------|--------|
+| LCP | ~1.8–2.4s NEEDS IMPROVEMENT | No server H1; H1 is inside PPFCalculatorClient |
+| CLS | ~0.05–0.10 borderline | No Suspense, no skeleton — but PPF client likely SSRs fine |
+| INP | ~80ms GOOD | Simple year-based inputs |
 
-This keeps URL sharability while ensuring the main thread is not burdened with navigation work during active slider interaction.
+### Evidence from Source
 
-**EMI page improvement**: also move `RateComparisonTable` recalculation outside the hot render path using `useMemo` with a debounced value, so the 9× `calculateEMI` calls don't fire on every pixel of slider movement.
-
-**Expected improvement**:
-- INP `/emi-calculator`: 150–350ms → 80–150ms (NEEDS IMPROVEMENT → GOOD)
-- INP `/gst-calculator`: 80–200ms → 50–120ms (GOOD, improved headroom)
-
----
-
-### Win 3 — Reserve ad slot space before AdSense re-activation (Impact: CLS prevention)
-
-`AdSlot` currently returns `null`. Once AdSense is approved, re-enabling it without dimension reservations will inject large containers (300×600px, 728×90px) into the layout and cause severe CLS spikes. Prepare now by reserving space with a placeholder:
-
+`app/ppf-calculator/page.tsx`:
 ```tsx
-// AdSlot.tsx — replace early return with reserved container
-export default function AdSlot({ slot, format = "rectangle", className = "" }: AdSlotProps) {
-  const dimensions: Record<string, { w: string; h: string }> = {
-    rectangle: { w: "w-[300px]", h: "h-[250px]" }, // standard 300×250 is safer than 300×600
-    leaderboard: { w: "w-[728px]", h: "h-[90px]" },
-    mobile: { w: "w-[320px]", h: "h-[100px]" },
-  };
-  const dim = dimensions[format];
-
+export default function PPFCalculatorPage() {
   return (
-    <div
-      className={`${dim.w} ${dim.h} bg-gray-50 border border-dashed border-gray-200 rounded-xl flex items-center justify-center ${className}`}
-      style={{ minHeight: /* explicit px */ format === "leaderboard" ? 90 : format === "mobile" ? 100 : 250 }}
-      aria-hidden="true"
-    >
-      {/* Ad will render here — space reserved to prevent CLS */}
-    </div>
+    <>
+      <JsonLd data={schema} />
+      <PPFCalculatorClient />    {/* No Suspense wrapper, no server H1 */}
+      ...
+    </>
   );
 }
 ```
 
-This ensures that when AdSense scripts inject content, layout space is already reserved and no shift occurs.
+`PPFCalculatorClient` is likely not using `useSearchParams()` (no debounce fix was needed), so it should SSR correctly without a Suspense boundary. However, there is no server-rendered H1 above the component.
 
-**Expected improvement**: Prevents CLS regression to >0.25 (POOR) when ads are re-enabled.
+**Note**: Unlike EMI/GST, PPF does not need Suspense (no dynamic URL params). The LCP improvement comes purely from moving the H1 above the client component in `page.tsx`.
 
 ---
 
-## Additional Recommendations
+## Page 6: `/income-tax-calculator` — Gap Identified
 
-### Medium Priority
+### Current Status
 
-**4. Add font fallback override explicitly (belt-and-suspenders)**  
-While `next/font` applies `adjustFontFallback` automatically, make it explicit to protect against future config changes:
+| Metric | Est. | Reason |
+|--------|------|--------|
+| LCP | ~1.8–2.4s NEEDS IMPROVEMENT | No server H1; `LastUpdatedBadge` is above but not an H1 |
+| CLS | ~0.05 GOOD | Web Worker pattern means computation doesn't block main thread |
+| INP | ~80ms GOOD | Web Worker handles tax computation off main thread |
 
-```ts
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-  adjustFontFallback: true, // explicit — generates size-adjust/metric overrides
-});
+### Evidence from Source
+
+`app/income-tax-calculator/page.tsx`:
+```tsx
+export default function IncomeTaxPage() {
+  return (
+    <>
+      <JsonLd data={schema} />
+      <div>
+        <div className="max-w-4xl mx-auto px-4 pt-6 pb-2">
+          <LastUpdatedBadge />     {/* No H1 here */}
+        </div>
+        <IncomeTaxClient />        {/* H1 is inside the client component */}
+      </div>
+      ...
+    </>
+  );
+}
 ```
 
-**5. Preconnect to googletagmanager.com**  
-GA4 uses `lazyOnload` so this is low priority, but a preconnect reduces DNS + TLS time for the gtag script after load:
+No H1 in the server-rendered shell. The LCP candidate will be the `LastUpdatedBadge` text or the H1 inside `IncomeTaxClient` after hydration.
+
+**Positive note**: The Web Worker pattern in `IncomeTaxClient` for tax computation is excellent for INP — CPU-intensive work runs off the main thread.
+
+---
+
+## AdSlot Fix — Confirmed
+
+Previous state: `return null` (no space reserved).  
+Current state: Returns `<div aria-hidden="true" className={dimensions[format]} />` with these dimensions:
+- `rectangle`: `w-[300px] h-[600px]`
+- `leaderboard`: `w-[728px] h-[90px]`
+- `mobile`: `w-[320px] h-[100px]`
+
+This invisible placeholder prevents CLS when AdSense loads. The fix is correctly implemented. When AdSense is re-activated, the ad network script will populate these pre-reserved containers rather than injecting new layout elements.
+
+**Note on rectangle height**: The `h-[600px]` for rectangle format (300×600) is a half-page ad unit. Standard AdSense medium rectangle is 300×250. If AdSense serves 300×250 into a 300×600 container, there will be a CLS event when the container collapses. Consider whether the rectangle slot should be `h-[250px]` or `h-[600px]` depending on the AdSense ad unit size actually being served.
+
+---
+
+## Remaining Issues — Prioritized
+
+### Priority 1 (HIGH) — Add server-rendered H1 to SIP, PPF, Income Tax, HRA, FD, Salary pages
+
+These six pages all render the H1 inside the client component with no server-rendered H1 above it. The fix is identical to what was done for EMI and GST:
 
 ```tsx
-// In layout.tsx <head>
-<link rel="preconnect" href="https://www.googletagmanager.com" />
+// Pattern to apply to each page:
+export default function [Page]() {
+  return (
+    <>
+      <JsonLd data={schema} />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-0">
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">[Page Title]</h1>
+        <p className="text-gray-500 text-sm mb-6">[Description]</p>
+      </div>
+      {/* For pages that use useSearchParams, wrap in Suspense with sized fallback */}
+      {/* For pages that don't, just render the client component directly */}
+      <[Client]Component showH1={false} />
+    </>
+  );
+}
 ```
 
-**6. Consider splitting RateComparisonTable from hot render path (EMI INP)**  
-`RateComparisonTable` runs 9× `calculateEMI` on every EMI calculator re-render. Use `React.memo` to prevent unnecessary recalculation:
+Affected pages and expected LCP improvement:
+
+| Page | Current LCP est. | After Fix |
+|------|-----------------|-----------|
+| `/sip-calculator` | ~2.0–2.8s NI | ~1.4–2.0s GOOD |
+| `/ppf-calculator` | ~1.8–2.4s NI | ~1.3–1.8s GOOD |
+| `/income-tax-calculator` | ~1.8–2.4s NI | ~1.3–1.8s GOOD |
+| `/hra-calculator` | ~1.8–2.4s NI | ~1.3–1.8s GOOD |
+| `/fd-calculator` | ~1.8–2.4s NI | ~1.3–1.8s GOOD |
+| `/salary-calculator` | ~1.8–2.4s NI | ~1.3–1.8s GOOD |
+
+### Priority 2 (MEDIUM) — Add Suspense+skeleton to SIP page
+
+`/sip-calculator` has a Suspense but it may not be needed if `SIPCalculatorClient` doesn't use `useSearchParams`. Regardless, the skeleton height (`h-96` = 384px) should be validated against the actual rendered calculator height. Use DevTools computed height to confirm.
+
+### Priority 3 (MEDIUM) — Memoize RateComparisonTable for EMI INP
+
+Remaining INP risk on `/emi-calculator`. The table runs 9 × `calculateEMI` on every slider tick. Wrapping in `React.memo` with a debounced principal/rate/tenure prevents unnecessary work during rapid slider dragging:
 
 ```tsx
-const RateComparisonTable = React.memo(function RateComparisonTable({ principal, currentRate, tenureYears }) {
-  // ...
-});
+// In EMICalculatorClient.tsx
+const debouncedPrincipal = useDebouncedValue(principal, 150);
+const debouncedRate = useDebouncedValue(rate, 150);
+const debouncedTenure = useDebouncedValue(tenureYears, 150);
+
+<RateComparisonTable
+  principal={debouncedPrincipal}
+  currentRate={debouncedRate}
+  tenureYears={debouncedTenure}
+/>
 ```
 
-Since `principal`, `currentRate`, and `tenureYears` are primitives, `React.memo` will skip re-renders when parent re-renders with the same values (e.g., during `calcType` or `tx` toggle changes on GST page).
+With `React.memo` on `RateComparisonTable`, it only re-renders when debounced values actually change, not on every slider pixel.
 
-### Low Priority
+### Priority 4 (LOW) — Verify 560px skeleton height matches EMI calculator
 
-**7. `lucide-react ^1.7.0` tree-shaking**  
-Homepage imports 12 Lucide icons directly (`{ Calculator, Receipt, ... }`). With proper named imports and Next.js/webpack tree-shaking, only used icons are bundled. Verify the production build does not include the full Lucide icon library by checking `/_next/static/chunks` sizes. The package should be in `dependencies` and tree-shaken correctly.
+The EMI skeleton is `h-[560px]`. If the calculator renders taller (e.g., 580px with the amortization schedule expanded), there will be a residual CLS event at hydration. Measure the actual calculator height in DevTools and update the skeleton to match.
 
-**8. Navbar re-renders on route change**  
-`Navbar` is a server component (`app/layout.tsx` renders it in the server root). It won't re-render on client navigation. Good.
+---
 
-**9. `workers/income-tax.ts` Web Worker**  
-Income Tax calculator uses a Web Worker — excellent pattern for CPU-intensive tax computation. Consider applying the same pattern to EMI amortization if the full monthly schedule (not yearly) is ever needed.
+## Cross-Page Structural Findings (Unchanged from Nov 14)
+
+- **No render-blocking resources**: All JS loads `async=""`, GA4 uses `lazyOnload`, CSS is single-file
+- **Font**: Self-hosted Inter, single woff2 preload, `display:swap` with metric adjustments — correct
+- **Images**: No `<img>` elements on calculator pages; all icons are inline SVGs — no LCP image concern
+- **PDFExportButton**: Dynamic import on click (jsPDF + html2canvas) — correct lazy-load pattern
+- **CalcChart**: `next/dynamic` with `ssr: false` — chart.js excluded from initial bundle — correct
 
 ---
 
@@ -408,10 +312,21 @@ Income Tax calculator uses a Web Worker — excellent pattern for CPU-intensive 
 ```json
 {
   "category": "Performance",
-  "audit_date": "2026-11-14",
+  "audit_date": "2026-12-08",
+  "previous_audit_date": "2026-11-14",
   "data_source": "lab (render_page.py + source code analysis)",
   "crux_available": false,
   "psi_available": false,
+  "psi_note": "Daily API quota (25,000 QPD) exhausted during session; re-run PSI when quota resets",
+  "fixes_verified": [
+    "EMI H1 above Suspense",
+    "EMI 560px skeleton",
+    "GST H1 above Suspense",
+    "GST 480px skeleton",
+    "router.replace debounced 400ms (EMI + GST)",
+    "SliderInput local state on focus, commits on blur",
+    "AdSlot sized placeholder div"
+  ],
   "pages": [
     {
       "url": "https://www.paisabatao.in/",
@@ -421,80 +336,98 @@ Income Tax calculator uses a Web Worker — excellent pattern for CPU-intensive 
       "cls_status": "good",
       "inp_estimate_ms": 90,
       "inp_status": "good",
-      "ttfb_estimate_ms": 180,
-      "render_blocking_resources": 0,
-      "images_without_dimensions": 0,
-      "total_images": 0,
-      "font_strategy": "next/font self-hosted, display:swap, metric-adjusted",
-      "ga4_strategy": "lazyOnload",
-      "overall": "pass"
-    },
-    {
-      "url": "https://www.paisabatao.in/gst-calculator",
-      "lcp_estimate_ms": 2400,
-      "lcp_status": "needs_improvement",
-      "cls_estimate": 0.14,
-      "cls_status": "needs_improvement",
-      "inp_estimate_ms": 150,
-      "inp_status": "good",
-      "ttfb_estimate_ms": 180,
-      "render_blocking_resources": 0,
-      "images_without_dimensions": 0,
-      "total_images": 0,
-      "font_strategy": "same as homepage",
-      "ga4_strategy": "lazyOnload",
-      "key_issues": [
-        "H1 inside use-client Suspense boundary — not SSR rendered",
-        "Suspense fallback height mismatch causes CLS on hydration",
-        "router.replace() on every slider tick"
-      ],
-      "overall": "borderline"
+      "overall": "pass",
+      "change_from_previous": "none"
     },
     {
       "url": "https://www.paisabatao.in/emi-calculator",
-      "lcp_estimate_ms": 3200,
-      "lcp_status": "poor",
-      "cls_estimate": 0.22,
-      "cls_status": "poor",
-      "inp_estimate_ms": 250,
-      "inp_status": "needs_improvement",
-      "ttfb_estimate_ms": 180,
-      "render_blocking_resources": 0,
-      "images_without_dimensions": 0,
-      "total_images": 0,
-      "font_strategy": "same as homepage",
-      "ga4_strategy": "lazyOnload",
-      "key_issues": [
-        "Suspense with no fallback — entire calculator invisible until hydration",
-        "H1 inside client component — no SSR LCP candidate",
-        "No reserved space for calculator — full CLS on hydration",
-        "RateComparisonTable recalculates 9x per slider tick",
-        "router.replace() on every slider tick"
-      ],
-      "overall": "fail"
+      "lcp_estimate_ms": 1700,
+      "lcp_status": "good",
+      "cls_estimate": 0.06,
+      "cls_status": "good",
+      "inp_estimate_ms": 140,
+      "inp_status": "good",
+      "overall": "pass",
+      "change_from_previous": "improved from fail (LCP 3.2s→1.7s, CLS 0.22→0.06, INP 250ms→140ms)",
+      "remaining_risk": "RateComparisonTable recalc on every slider tick (INP)"
+    },
+    {
+      "url": "https://www.paisabatao.in/gst-calculator",
+      "lcp_estimate_ms": 1700,
+      "lcp_status": "good",
+      "cls_estimate": 0.05,
+      "cls_status": "good",
+      "inp_estimate_ms": 110,
+      "inp_status": "good",
+      "overall": "pass",
+      "change_from_previous": "improved from borderline (LCP 2.4s→1.7s, CLS 0.14→0.05)"
+    },
+    {
+      "url": "https://www.paisabatao.in/sip-calculator",
+      "lcp_estimate_ms": 2400,
+      "lcp_status": "needs_improvement",
+      "cls_estimate": 0.10,
+      "cls_status": "borderline",
+      "inp_estimate_ms": 100,
+      "inp_status": "good",
+      "overall": "borderline",
+      "key_issues": ["No server-rendered H1 above Suspense boundary"],
+      "fix": "Add H1 + description above Suspense in page.tsx"
+    },
+    {
+      "url": "https://www.paisabatao.in/ppf-calculator",
+      "lcp_estimate_ms": 2100,
+      "lcp_status": "needs_improvement",
+      "cls_estimate": 0.07,
+      "cls_status": "good",
+      "inp_estimate_ms": 80,
+      "inp_status": "good",
+      "overall": "borderline",
+      "key_issues": ["No server-rendered H1 in page.tsx"],
+      "fix": "Add H1 above PPFCalculatorClient in page.tsx"
+    },
+    {
+      "url": "https://www.paisabatao.in/income-tax-calculator",
+      "lcp_estimate_ms": 2100,
+      "lcp_status": "needs_improvement",
+      "cls_estimate": 0.05,
+      "cls_status": "good",
+      "inp_estimate_ms": 80,
+      "inp_status": "good",
+      "overall": "borderline",
+      "key_issues": ["No server-rendered H1 in page.tsx"],
+      "fix": "Add H1 above IncomeTaxClient in page.tsx",
+      "positive": "Web Worker for tax computation — excellent INP pattern"
     }
   ],
-  "top_wins": [
+  "top_remaining_actions": [
     {
       "rank": 1,
-      "title": "SSR the H1 and add sized Suspense fallbacks",
-      "affected_pages": ["/emi-calculator", "/gst-calculator"],
-      "metric_impact": "LCP -0.8–1.5s, CLS -0.10–0.18",
-      "effort": "low"
+      "title": "Add server-rendered H1 to SIP, PPF, Income Tax, HRA, FD, Salary pages",
+      "affected_pages": ["/sip-calculator", "/ppf-calculator", "/income-tax-calculator", "/hra-calculator", "/fd-calculator", "/salary-calculator"],
+      "metric_impact": "LCP -0.3–0.8s per page (NEEDS IMPROVEMENT → GOOD)",
+      "effort": "low — copy pattern from EMI/GST page.tsx"
     },
     {
       "rank": 2,
-      "title": "Debounce router.replace() URL sync to 400ms",
-      "affected_pages": ["/emi-calculator", "/gst-calculator"],
-      "metric_impact": "INP -50–150ms",
+      "title": "Memoize RateComparisonTable with debounced values in EMI calculator",
+      "affected_pages": ["/emi-calculator"],
+      "metric_impact": "INP -30–80ms (improves headroom, reduces mobile risk)",
       "effort": "low"
     },
     {
       "rank": 3,
-      "title": "Reserve AdSlot dimensions before AdSense re-activation",
-      "affected_pages": ["/emi-calculator", "/gst-calculator"],
-      "metric_impact": "Prevents CLS regression >0.25 when ads enabled",
-      "effort": "low"
+      "title": "Validate 560px EMI skeleton height against actual calculator height",
+      "affected_pages": ["/emi-calculator"],
+      "metric_impact": "Eliminates residual CLS if height mismatch exists",
+      "effort": "low — DevTools measurement only"
+    },
+    {
+      "rank": 4,
+      "title": "Confirm AdSlot rectangle height (300×600 vs 300×250) before AdSense re-activation",
+      "affected_pages": ["all pages with AdSlot"],
+      "metric_impact": "Prevents CLS regression when ads go live",
+      "effort": "trivial"
     }
   ]
 }

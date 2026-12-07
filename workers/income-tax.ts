@@ -95,8 +95,12 @@ function calcNewRegimeTax(taxableIncome: number): number {
     tax += taxable * slab.rate;
     prev = slab.limit;
   }
-  // Tax rebate u/s 87A: if taxable income <= 12L, tax = 0 (new regime)
-  if (taxableIncome <= 1200000) tax = 0;
+  // Tax rebate u/s 87A: if taxable income <= ₹12L, full rebate (new regime)
+  if (taxableIncome <= 1200000) return 0;
+  // Marginal relief: tax cannot exceed income above ₹12L rebate threshold
+  // Prevents cliff where ₹12.01L income triggers ₹61,500+ tax vs ₹0 at ₹12L
+  const excessAboveRebate = taxableIncome - 1200000;
+  if (tax > excessAboveRebate) tax = excessAboveRebate;
   return tax;
 }
 

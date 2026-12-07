@@ -8,7 +8,7 @@ interface AdSlotProps {
 
 export default function AdSlot({ slot: _slot, format = "rectangle", className = "" }: AdSlotProps) {  // eslint-disable-line @typescript-eslint/no-unused-vars
   const dimensions: Record<string, string> = {
-    rectangle: "w-[300px] h-[600px]",
+    rectangle: "w-[300px] h-[250px]",
     leaderboard: "w-[728px] h-[90px]",
     mobile: "w-[320px] h-[100px]",
   };

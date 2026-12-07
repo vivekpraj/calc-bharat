@@ -42,9 +42,11 @@ export default function HRACalculatorPage() {
       <JsonLd data={schema} />
       <div>
         <div className="max-w-4xl mx-auto px-4 pt-6 pb-2">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">HRA Exemption Calculator</h1>
+          <p className="text-gray-500 text-sm mb-2">Calculate your HRA tax exemption under Section 10(13A) of the Income Tax Act.</p>
           <LastUpdatedBadge label="HRA rules updated for FY 2026-27" />
         </div>
-        <HRACalculatorClient />
+        <HRACalculatorClient showH1={false} />
       </div>
       <section className="max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-8">
         <div>

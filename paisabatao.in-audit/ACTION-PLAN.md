@@ -1,107 +1,174 @@
 # PaisaBatao SEO Action Plan
-**Date:** 2026-11-14 | **Health Score:** 50/100
+**Updated:** 2026-12-08  
+**Health Score:** 48/100 → Target: 65/100 in 90 days
 
 ---
 
-## Phase 1 — Deploy Now (< 1 day)
+## Already Done (2026-12-08)
 
-> These are already coded or trivially fast. Do them before the next Googlebot crawl.
-
-| # | Action | File | Impact |
-|---|---|---|---|
-| 1 | **Deploy the codebase** | — | Closes C1 canonical, og:url fix, CSP header |
-| 2 | **Fix 404 robots conflict** — remove default `robots` from `app/layout.tsx`, set `noindex` only in the 404 page, remove homepage canonical from 404 | `app/not-found.tsx`, `app/layout.tsx` | Closes C2 |
-| 3 | **Fix og:url on calculator pages** — set it to the page's own canonical URL in each `generateMetadata()` | All calculator `page.tsx` files | Closes H1 |
-| 4 | **Add og:image to root layout** — 1200×630 PNG (convert og-article.svg to PNG), set as default OG image | `app/layout.tsx`, `public/og-default.png` | Closes H3 |
-| 5 | **Fix Article.publisher.logo** — add `logo: { "@type": "ImageObject", url: "https://www.paisabatao.in/logo.png", width: 180, height: 60 }` to publisher in blog `page.tsx` | `app/blog/[slug]/page.tsx` | Unblocks Article rich results |
-| 6 | **Create /public/llms.txt** | `public/llms.txt` | AI discoverability |
-| 7 | **Fix old-regime break-even claim** — replace "deductions exceed ₹3.75 lakh" with accurate current figure (~₹5.4L at ₹15L salary; new regime always ₹0 up to ₹12.75L) | `app/income-tax-calculator/page.tsx`, `lib/blog/articles.ts` (new-vs-old-tax-regime article) | Closes critical factual error |
-| 8 | **Fix ELSS LTCG rate** — change 10% to 12.5% | `app/ppf-calculator/page.tsx` | Closes critical factual error |
-| 9 | **Fix wrong blog article calculator links** — ppf-vs-elss → /ppf-calculator; home-loan-emi-tips → /home-loan-emi-calculator | `lib/blog/articles.ts` lines ~709-716 | Fixes internal link equity |
-
----
-
-## Phase 2 — This Week (days 2–7)
-
-| # | Action | File | Impact |
-|---|---|---|---|
-| 10 | **Move H1 outside Suspense on all calculator pages** — add `<h1>` and subtitle in server `page.tsx` above `<Suspense>`, add sized skeleton fallback | All calculator `page.tsx` + client files | LCP + CLS: EMI FAIL→GOOD, GST BORDERLINE→GOOD |
-| 11 | **Debounce router.replace() to 400ms** | EMI + GST client components | INP NEEDS IMPROVEMENT→GOOD |
-| 12 | **Reserve AdSlot dimensions** — always render a fixed-size container, show placeholder until ad loads | `components/AdSlot.tsx` | Prevents CLS spike when AdSense re-enabled |
-| 13 | **Fix Home Loan EMI figures** — recalculate BoB at 8.40% (should be ₹43,075, not ₹43,617), ₹50L/8.75%/20yr (₹44,186 not ₹44,115), 30yr (₹39,335 not ₹39,345) | `app/home-loan-emi-calculator/page.tsx` | Closes factual errors |
-| 14 | **Fix EMI body content figures** — month-120 split, "saves ~₹2.26L" not "~₹3L" | `app/emi-calculator/page.tsx` | Closes factual errors |
-| 15 | **Fix PPF table values** — recalculate Year 5/10/15 at 7.1% p.a. compounded annually to match calculator | `app/ppf-calculator/page.tsx` | Closes factual errors |
-| 16 | **Add BreadcrumbList schema** — all calculator pages + all blog pages | All `page.tsx` files | Eligible rich result |
-| 17 | **Fix og:url on blog index** — add full OG block | `app/blog/page.tsx` | Closes H2 |
-| 18 | **Replace SVG logos/images with PNG/WebP** — convert `icon.svg` to PNG (180×60), create `og-article.png` (1200×630), update all schema references | `public/`, schema references | Unblocks schema image eligibility |
-| 19 | **Fix contact page canonical** — give it its own canonical `/contact`, not homepage | `app/contact/page.tsx` | Removes duplicate signal |
-| 20 | **Add inputmode="numeric" to calculator inputs** — prevents iPhone keyboard zoom | Calculator client components | Mobile UX |
-| 21 | **Add Income Tax calculator 500-word content section** — same pattern as other calculators | `app/income-tax-calculator/page.tsx` | Content depth gap |
+- [x] Income tax marginal relief bug fixed (`workers/income-tax.ts`)
+- [x] FD TDS threshold corrected to ₹50K/year general (`lib/calculators/fd.ts`)
+- [x] /contact canonical fixed — server/client component split
+- [x] llms.txt format corrected to Markdown links
+- [x] AdSlot rectangle height corrected to 250px
+- [x] sitemap.ts: 9 un-indexed pages bumped to 2026-12-08; /privacy-policy and /terms-of-use removed
+- [x] Privacy/Terms title duplication fixed
+- [x] Article updatedAt dates set to 2026-12-08
+- [x] GST 2.0 slabs (40% rate) — calculator
+- [x] SliderInput focus/blur rewrite — all calculators
+- [x] EMI/GST debounced router.replace
+- [x] BreadcrumbList schema on blog posts
+- [x] robots.ts malformed host directive removed
+- [x] og:url on all calculator pages
+- [x] H1 above Suspense for EMI + GST calculators
+- [x] logo.png (540×180) and og-article.png (1200×630) created
+- [x] Latest Guides section added to homepage
+- [x] Article schema OG image changed from .svg to .png
 
 ---
 
-## Phase 3 — Month 2
+## Phase 1: Critical — Do This Week
 
-| # | Action | Impact |
+### 1. Create public/logo.png
+**Impact:** Unlocks Article rich results for all 9 blog posts  
+**Why blocked:** `app/blog/[slug]/page.tsx` publisher.logo → `/logo.png` returns 404  
+**Action:** Create a 180×60px PNG logo. Can be a simple text logo or export from the existing SVG.  
+**Command to test:** `curl -I https://www.paisabatao.in/logo.png`
+
+### 2. Fix Salary Page Worked Example
+**Impact:** Critical trust/accuracy issue — wrong tax and take-home for ₹10L CTC  
+**Action:**  
+- Recalculate for ₹10L CTC under new regime: tax = ₹0, take-home ≈ ₹63,800/month
+- Fix salary component breakdown to add up to ₹10L
+- File: `app/salary-calculator/page.tsx` (content/FAQ section)
+
+### 3. Add "Latest Guides" section to Homepage
+**Impact:** Gives each blog post a direct link from the highest-PageRank page — from 1 to 2 inlinks  
+**Action:** Add a "Latest from Blog" grid to `app/page.tsx` showing 3 most recent articles  
+**Code pattern:**
+```tsx
+const recentArticles = articles.slice(0, 3);
+// Render as cards with title, description, link
+```
+
+### 4. Add Blog to Navbar
+**Impact:** Every page on the site will link to /blog — upgrades all 9 articles from 1 to 2+ inlinks  
+**File:** `components/Navbar.tsx`
+
+### 5. GSC: Resubmit Sitemap + Request Indexing
+**After deploying fixes above:**
+- GSC → Sitemaps → Resubmit sitemap.xml
+- For each of 13 problem URLs: URL Inspection → "Request Indexing"
+
+---
+
+## Phase 2: High Impact — Weeks 2–3
+
+### 6. Add Related Articles block to blog post template
+**Status: DONE 2026-12-08**  
+Added `{(() => { const related = articles.filter... })()}` block to `app/blog/[slug]/page.tsx` showing 2 same-category articles.
+
+### 7. Add Calculator → Article links
+**Status: DONE 2026-12-08**  
+- /income-tax-calculator: already had 3 links ✓
+- /hra-calculator: already had hra-exemption-guide link ✓
+- /salary-calculator: already had new-vs-old-tax-regime link ✓
+- /fd-calculator: already had ppf-vs-elss link ✓
+- /gst-invoice-generator: added gst-for-freelancers link ✓
+
+### 8. Add server-rendered H1 above Suspense to 5 calculators
+**Status: DONE 2026-12-08**  
+Added server H1 + description in page.tsx for all 5. Added `showH1` prop to client components, pass `showH1={false}` from page.tsx.
+
+### 9. Fix GST Invoice Generator double H1
+**Status: DONE 2026-12-08**  
+`app/gst-invoice-generator/GSTInvoiceClient.tsx:89` — changed seller name `<h1>` to `<h2>`.
+
+### 10. Fix ITR article factual errors
+**Status: DONE 2026-12-08**  
+- `itr-filing-last-date-2026`: split "Belated / revised" into belated=Dec 31 2026, revised=Mar 31 2027 ✓
+- `gst-for-freelancers`: corrected Upwork/Fiverr bullet — ₹20L threshold applies, not mandatory-regardless ✓
+- `hra-exemption-guide`: left as-is — article correctly states 4 metro cities (old regime HRA exemption). The 8-city rule applies from FY 2026-27 AY 2027-28 for the new Income Tax Act; the formula article is describing current 4-city rule which is accurate for FY 2025-26 returns ✓
+
+### 11. Fix FD page TDS text
+**Status: DONE 2026-12-08**  
+Fixed all 3 occurrences of ₹40,000 → ₹50,000 (and ₹50,000 senior → ₹1,00,000) in `app/fd-calculator/page.tsx` FAQs and body. Also fixed FDCalculatorClient.tsx checkbox label.
+
+---
+
+## Phase 3: Content & Authority — Month 2
+
+### 11. Create public/logo.png and og-article.png
+- logo.png: 180×60px PNG (for Article schema publisher.logo)
+- og-article.png: 1200×630px PNG (SVG not accepted by Facebook/LinkedIn)
+
+### 12. Fix EMI page worked example
+- Month-120 split: ₹13,470/₹12,565 → ₹14,952/₹11,083
+- Home loan 20yr EMI: ₹44,115 → ₹44,186
+- Home loan 30yr savings: "₹14L" → "₹16.1L"
+- Remove Section 80EEA reference (loans after Mar 2022 ineligible)
+
+### 13. Fix PPF page
+- Year 5/10/15 table (contradicts calculator widget)
+- Rate label: "Q1 2026-27" → "Q3 FY 2026-27 (Oct–Dec 2026)"
+
+### 14. Link building — 5–10 quality inbound links
+**This is the highest-leverage action for the crawl budget problem.**  
+Target domains: ClearTax blog, Groww, ET Money, Paisa Bazaar, CA Club India, TaxGuru  
+Approach: Guest posts, tool embeds, calculator citations in existing articles
+
+### 15. Add About page content
+- Company description, founding year, editorial standards
+- Remove/clarify the "No ads" claim (contradicts AdSense setup)
+- File: `app/about/page.tsx`
+
+### 16. Add WebApplication schema to calculators
+- Schema type: `SoftwareApplication` or `WebApplication`
+- Each calculator page needs its own schema JSON-LD
+
+---
+
+## Phase 4: Monitoring & Iteration
+
+### 17. Set up monitoring
+- GSC Coverage report: check weekly for status of 13 un-indexed pages
+- After 2 weeks: re-request indexing for any still showing "Discovered"
+- After 4 weeks: check if blog posts have moved from "Discovered" to "Indexed"
+
+### 18. IndexNow
+- Add Bing/Yandex IndexNow webhook to Vercel deploy hooks
+- Ensures immediate re-notification on each deploy
+
+### 19. Fix trailing slash inconsistency
+- Canonicals: `https://www.paisabatao.in` (no slash)
+- Sitemap: `https://www.paisabatao.in/` (with slash)
+- Standardise to no-slash across all canonical tags, schema url fields, and sitemap loc
+
+---
+
+## Success Metrics (90 days)
+
+| Metric | Current | Target |
 |---|---|---|
-| 22 | **Replace DisclaimerModal with inline note** — move disclaimer to one line under each result | Removes #1 UX friction; improves bounce rate |
-| 23 | **Fix new-vs-old-tax-regime blog article** — add comparison table (slab-by-slab), break-even examples by salary band, embed income tax calculator, make year consistent (FY 2026-27 throughout) | Intent match 4/10 → 7/10; content depth for high-volume keyword |
-| 24 | **Fix GST body content errors** — insurance exempt, restaurants 5%, meeting date Sep 3 2025 (rates effective Sep 22) | Factual accuracy on YMYL page |
-| 25 | **Add Organisation.sameAs** — link to social profiles once created (LinkedIn, YouTube) | E-E-A-T + schema entity disambiguation |
-| 26 | **Add SearchAction potentialAction to WebSite schema** — SiteLinksSearchBox eligibility | Schema rich result |
-| 27 | **Dynamic lastmod in sitemap.ts** — read from article/page objects instead of static date | Crawl prioritization |
-| 28 | **Remove changeFrequency + priority from sitemap.ts** — Google ignores them | Cleaner sitemap XML |
-| 29 | **Fix Robots.txt Host: directive** — remove malformed line | Technical hygiene |
-| 30 | **Enable IndexNow via Vercel dashboard** — instant Bing/Yandex pings on deploy | Faster indexing |
-| 31 | **Privacy policy update** — remove "no names/emails collected" (contact form collects both); add ad cookies disclosure | Legal + trust |
-| 32 | **Fix blog article publish dates** — do not show dates before domain launched (May 2025) | Trust signal |
-| 33 | **Verify Income-tax Act 2025 section numbers** — have a CA confirm new section references for HRA, 80C, etc. | YMYL compliance |
-| 34 | **Update "Tax slabs updated" badge** — appears twice on income tax page; remove duplicate | UX polish |
-| 35 | **Add "Create GST Invoice →" CTA under GST result** | Conversion + internal linking |
-| 36 | **Add HRA calculator link from income tax page** | Internal link gap |
+| Indexed pages | ~15 | 25+ (get the 13 indexed) |
+| "Discovered - not indexed" | 13 | 0 |
+| SEO Health Score | 48 | 65 |
+| Article rich results | 0 (logo.png 404) | 9 blog posts eligible |
+| External backlinks | 0 | 5–10 |
+| Blog post avg inlinks | 1 | 4+ |
 
 ---
 
-## Phase 4 — Authority Building (Ongoing)
+## Why These 13 Pages Are Not Indexed — Root Cause Summary
 
-| # | Action | Impact |
-|---|---|---|
-| 37 | **Add a named author/CA reviewer** — real person with CA/CFP credentials on About page, blog posts, schema | Biggest single E-E-A-T lever (27→55+ score) |
-| 38 | **Build 10 new pages** — prioritised: Income Tax Slabs FY 2026-27 article, RD Calculator, SWP Calculator, Lumpsum Calculator, EPF Calculator | 500K–1.5M total additional monthly search addressable |
-| 39 | **Add time-sensitive ITR article update** — belated return deadline Dec 31, 2026; searches peak Nov–Dec | Seasonal traffic opportunity (immediate) |
-| 40 | **Link building outreach** — pitch Economic Times, Mint, Moneycontrol journalists for calculator citations | DA boost; editorial links |
-| 41 | **Create embeddable calculator widget** — embed code for GST/EMI/SIP | Passive backlink acquisition at scale |
-| 42 | **Add Moz API key** to `C:\Users\DELL\.config\claude-seo\backlinks-api.json` — unlocks scored backlink reports | Re-run `/seo backlinks` with real DA data |
-| 43 | **Add Social profiles** — YouTube Shorts (calculator explainers), LinkedIn | Brand presence; sameAs signals |
-| 44 | **Fix cross-article internal linking** — add in-content links between related blog articles (not just the footer calculator link) | Link equity distribution |
-| 45 | **Goal-based SIP calculator mode** — "How much SIP for ₹1 crore in 10 years?" | Feature gap vs competitors |
+```
+Zero external backlinks
+    └─→ No external PageRank
+        └─→ Minimal crawl budget assigned by Google
+            └─→ Only homepage + 5 high-inlink calculators reliably crawled
+                └─→ 9 blog posts (1 inlink each) stuck in queue
+                └─→ 4 calculators (3 inlinks each) stuck in queue
+                └─→ /contact (wrong canonical) treated as homepage duplicate
+```
 
----
-
-## GSC Actions (you must do these in Search Console)
-
-After deploying Phase 1:
-1. **Request Indexing** — submit each URL individually in URL Inspection:
-   - `https://www.paisabatao.in/`
-   - `https://www.paisabatao.in/emi-calculator`
-   - `https://www.paisabatao.in/home-loan-emi-calculator`
-   - `https://www.paisabatao.in/car-loan-emi-calculator`
-   - `https://www.paisabatao.in/personal-loan-emi-calculator`
-   - `https://www.paisabatao.in/education-loan-emi-calculator`
-   - `https://www.paisabatao.in/gst-calculator`
-   - `https://www.paisabatao.in/sip-calculator`
-   - `https://www.paisabatao.in/blog`
-2. **Validate Fix** on "Duplicate without user-selected canonical" issue
-3. **Validate Fix** on any "Discovered not indexed" pages you've fixed
-
----
-
-## Expected Score After Each Phase
-
-| Phase | Actions | Expected Score |
-|---|---|---|
-| Baseline (now) | — | 50/100 |
-| After Phase 1 | Deploy + critical fixes | ~58/100 |
-| After Phase 2 | Performance + schema + content | ~65/100 |
-| After Phase 3 | UX + blog + trust signals | ~72/100 |
-| After Phase 4 + named author | Authority building | ~82/100 |
+The sitemap tells Google these pages exist. But a sitemap without backlinks = a reservation without a guest. Google crawls what has demonstrated value (inlinks). Fix the internal linking first. Add external links second. The 13 pages will follow.

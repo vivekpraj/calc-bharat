@@ -42,9 +42,11 @@ export default function SalaryCalculatorPage() {
       <JsonLd data={schema} />
       <div>
         <div className="max-w-4xl mx-auto px-4 pt-6 pb-2">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">Salary / CTC Calculator</h1>
+          <p className="text-gray-500 text-sm mb-2">Break down your CTC and calculate your net monthly in-hand salary.</p>
           <LastUpdatedBadge label="New tax regime defaults updated for FY 2026-27" />
         </div>
-        <SalaryCalculatorClient />
+        <SalaryCalculatorClient showH1={false} />
       </div>
       <section className="max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-8">
         <div>
@@ -70,7 +72,7 @@ export default function SalaryCalculatorPage() {
             <li>Gratuity provision (~4.81% of Basic): ₹19,240/year — also in CTC, not cash</li>
           </ul>
           <p className="text-gray-700 leading-relaxed mb-3">
-            Gross salary (cash components): ₹8,15,600. After Employee PF deduction (₹48,000) and Professional Tax (₹2,400 in Karnataka), gross taxable income ≈ ₹7,65,200. Under New Regime with ₹75,000 standard deduction, taxable income ≈ ₹6,90,200, resulting in tax of roughly ₹25,500 (at the new slab rates). Monthly in-hand: approximately ₹57,000–₹58,000.
+            Gross salary (cash components): ₹8,15,600. After Employee PF deduction (₹48,000) and Professional Tax (₹2,400 in Karnataka), gross taxable income ≈ ₹7,65,200. Under New Regime with ₹75,000 standard deduction, taxable income ≈ ₹6,90,200. Income tax = ₹0 — the Section 87A rebate eliminates tax entirely for taxable income up to ₹12 lakh. Monthly in-hand: approximately ₹63,800 (₹7,65,200 ÷ 12).
           </p>
         </div>
 

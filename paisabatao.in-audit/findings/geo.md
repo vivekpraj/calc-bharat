@@ -1,173 +1,219 @@
 # GEO / AI Search Readiness Audit: www.paisabatao.in
 
-Audit date: 2026-11-14. Pages fetched: `/robots.txt`, `/llms.txt`, `/`, `/gst-calculator`, `/emi-calculator`, `/blog/new-vs-old-tax-regime-2025`, `/about`, `/sitemap.xml`.
-Method: raw HTML fetch (what non-JS AI crawlers see), compared with a Playwright render. Bot user agents tested live. Source code checked in `D:\calc-bharat\app`.
+Audit date: 2026-12-08. This is a re-audit; the previous run was 2026-11-14 and scored 52.
+Pages fetched: `/robots.txt`, `/llms.txt`, `/llms-full.txt`, `/license.xml`, `/sitemap.xml`, the home page, `/about`, all 13 tool URLs, `/blog/new-vs-old-tax-regime-2025`, and a 404 URL.
+Method: raw HTML fetch, which is what non-JS AI crawlers receive. Live user-agent tests were run for 8 bots. Source checked in `D:\calc-bharat\app` and `D:\calc-bharat\public\llms.txt`. All figures on the site were recomputed independently.
 
-## Overall AI Search Readiness (GEO Health Score): 52 / 100
+## GEO Health Score: 55 / 100 (was 52)
 
-| Dimension | Weight | Score | Weighted |
-|---|---|---|---|
-| Citability | 25% | 62 | 15.5 |
-| Structural Readability | 20% | 65 | 13.0 |
-| Multi-Modal Content | 15% | 25 | 3.8 |
-| Authority & Brand Signals | 20% | 30 | 6.0 |
-| Technical Accessibility | 20% | 70 | 14.0 |
-| **Total** | | | **52** |
+| Dimension | Weight | Score | Weighted | Change |
+|---|---|---|---|---|
+| Citability | 25% | 64 | 16.0 | +2: GST errors fixed. EMI/PPF numeric errors remain |
+| Structural Readability | 20% | 66 | 13.2 | +1 |
+| Multi-Modal Content | 15% | 25 | 3.8 | 0 |
+| Authority & Brand Signals | 20% | 30 | 6.0 | 0 |
+| Technical Accessibility | 20% | 78 | 15.6 | +8: llms.txt live, 9 of 14 tools now have an SSR H1 |
+| **Total** | | | **54.6, rounded to 55** | |
 
-Summary: The on-page reference content is good. It has formulas, worked examples, rate tables, and 6 FAQs per calculator, all server-rendered. Three things hold the site back:
-1. The H1, the intro, and the calculator are rendered client-side only.
-2. There are factual errors on a YMYL site.
-3. There is almost no off-site entity or author footprint.
-
-## AI Citability Score per Page (0-10)
-
-| Page | Score | Notes |
-|---|---|---|
-| `/gst-calculator` | **6.5** | Strong formula block, worked ₹10,000 @ 18% example, slab table with a cited source. No H1 or definition sentence in the SSR HTML. Two factual errors (see C2). |
-| `/emi-calculator` | **6.0** | Good formula, worked ₹30L example, EMI-per-lakh table, 6 FAQs. Three numeric errors (see C2). Two navigation-style H2s come before the explanation. |
-| `/` (home) | **3.0** | About 120 words of real text. Marketing claims ("0s Load Time", "Trusted by Indian taxpayers") are not quotable facts. |
-| `/blog/new-vs-old-tax-regime-2025` | **6.5** | Clear slab list, an 87A statement, visible Published/Updated dates, Article schema. The author is an Organization, not a person. The URL slug says 2025 while the title says FY 2026-27. |
-| **Site average** | **5.5** | |
+The two Nov 14 changes worked, but only partly. llms.txt is live and accurate, and the H1 fix on EMI and GST is correct. Five other calculator pages still have no H1 in static HTML. The biggest blockers have not changed: the numeric errors on YMYL pages, no named human author or reviewer, and no off-site entity footprint.
 
 ---
 
-## 1. llms.txt: MISSING
+## 1. llms.txt: PRESENT, accurate, but not spec-formatted
 
-- `/llms.txt` returns **404**. It serves the HTML not-found page.
-- `/llms-full.txt` returns 404. `/license.xml` (RSL 1.0) returns 404. No machine-readable licensing is declared.
-- Side issue: the 404 page emits **two conflicting robots metas**, `noindex` and then `index, follow`, plus `canonical` pointing to the homepage. A 404 should only carry `noindex` and no canonical. Check `app/not-found.tsx` and the root `metadata.robots` in `app/layout.tsx:49`.
-- Priority: low to medium. No major AI search engine has confirmed it uses llms.txt. It is cheap to add (`public/llms.txt`), and some agents and IDE tools do read it.
+- `https://www.paisabatao.in/llms.txt` returns **200** as `text/plain; charset=utf-8` (2,660 bytes). It is byte-identical to `public/llms.txt`.
+- `/llms-full.txt`, `/.well-known/llms.txt`, and `/license.xml` (RSL 1.0) all return **404**. No machine-readable licence is declared.
 
-## 2. robots.txt and AI Crawler Access
+**Coverage check:**
 
-Live robots.txt:
+| Check | Result |
+|---|---|
+| All tool URLs listed | **PASS.** All 13 tool URLs match `sitemap.xml` exactly |
+| All blog posts listed | **PASS.** 9 of 9 match the sitemap |
+| GST 2.0 rates | **Partial.** Lists 0/5/18/40% and "effective Sep 22, 2025". **Missing the special 3% rate on gold/silver**, which the GST page itself lists |
+| PPF 7.1% | **PASS.** "7.1% p.a. (unchanged since April 2020)". There is no "as of" quarter, so add "verified for Oct-Dec 2026 quarter" and update it each quarter |
+| New regime slabs, ₹12.75L zero-tax threshold | **PASS.** Matches the income-tax page |
+| Budget 2026 facts | **FAIL.** "Budget 2026" appears only as a claim in the intro. There is no actual Budget 2026 fact, such as the presentation date, what changed or stayed the same for FY 2026-27, or the start of the Income-tax Act, 2025 on 1 Apr 2026 |
+| Old regime slabs, standard deduction, 87A, 80C limit | **Missing.** The income-tax page has them; llms.txt does not |
+| Methodology, sources, authorship | **Missing.** There is no `## Sources` section (CBIC, CBDT, NSI, RBI) and no "last updated" date |
+
+**Format problems against the llmstxt.org spec:**
+1. Line 2 `> https://www.paisabatao.in` uses the blockquote for a URL. The spec reserves the blockquote for a **one-sentence summary** of the site.
+2. Entries are written as `- Name: URL`. The spec expects markdown links with a description: `- [GST Calculator](https://www.paisabatao.in/gst-calculator): Add or remove GST at 0/3/5/18/40%...`.
+3. Utility sections such as "AI Crawler Access" should go under `## Optional`.
+4. Blog slug `/blog/new-vs-old-tax-regime-2025` is labelled "FY 2026-27". The mismatch is visible to LLMs as well.
+
+Suggested header:
+```
+# PaisaBatao
+> Free financial calculators for India (GST, EMI, income tax, SIP, PPF, FD, HRA, salary), updated for FY 2026-27. Last updated: 2026-12-08.
+
+Sources: CBIC GST rate notifications (effective 22 Sep 2025), CBDT / Income-tax Act 2025, National Savings Institute (PPF), RBI.
+```
+
+Priority: low to medium. No major AI search engine has confirmed it uses llms.txt, so the file mainly matters for agents and IDE tools. Keep it, but make it correct.
+
+## 2. AI Crawler Access: PASS
+
+Live robots.txt, which matches `app/robots.ts`. The non-standard `Host:` line from the last audit has been removed.
 ```
 User-Agent: *
 Allow: /
 Disallow: /api/
-Host: https://www.paisabatao.in
 Sitemap: https://www.paisabatao.in/sitemap.xml
 ```
-No bot-specific rules, so every crawler falls under `*` (allowed). Live user-agent tests against `/gst-calculator` returned **HTTP 200 with an identical 67.7 KB payload** for every bot. No Vercel firewall or edge blocking was found.
+Live UA test on `/emi-calculator`: every bot got **HTTP 200 with an identical 70,295-byte payload**. No edge or WAF blocking was found.
 
 | Crawler | What it governs | Status |
 |---|---|---|
 | OAI-SearchBot | ChatGPT Search citations | Allowed (200) |
-| GPTBot | OpenAI model **training** only, not ChatGPT Search | Allowed (200) |
+| GPTBot | OpenAI **training only**. It does not decide ChatGPT Search citations | Allowed (200) |
 | Claude-SearchBot | Claude search citations | Allowed (200) |
-| ClaudeBot | Anthropic model **training** only | Allowed (200) |
-| anthropic-ai | Legacy/deprecated Anthropic token. Matching it has no practical effect | Allowed (wildcard) |
-| PerplexityBot | Perplexity search index | Allowed (200) |
-| Googlebot | Google Search **and AI Overviews / AI Mode** inclusion | Allowed (200) |
-| Google-Extended | Gemini/Vertex training and grounding. Does **not** affect AI Overviews | Allowed (wildcard) |
-| Bingbot | Bing index, which feeds Copilot and is a ChatGPT Search input | Allowed (200) |
+| ClaudeBot | Anthropic **training only** | Allowed (200) |
+| PerplexityBot | Perplexity index | Allowed (200) |
+| Bingbot | Bing index, which feeds Copilot and is an input to ChatGPT Search | Allowed (200) |
+| Googlebot | Google Search, AI Overviews, AI Mode | Allowed (200) |
+| Google-Extended | Gemini/Vertex training and grounding. Has no effect on AI Overviews | Allowed (wildcard) |
 | Applebot-Extended | Apple Intelligence training only | Allowed (wildcard) |
-| CCBot | Common Crawl (training corpora) | Allowed (200) |
+| CCBot | Common Crawl training corpora | Allowed (200) |
 
-Verdict: **PASS for AI search visibility.** If you want to opt out of training while keeping search citations, add explicit `Disallow: /` groups for GPTBot, ClaudeBot, CCBot, Google-Extended, Applebot-Extended, and cohere-ai. This would not reduce ChatGPT, Claude, Perplexity, or AI Overviews citations. It is a business choice, not a requirement.
-Minor: `Host:` is non-standard and should not include a scheme. Remove `host` from `app/robots.ts`.
+Optional: to opt out of training while keeping search citations, add `Disallow: /` groups for GPTBot, ClaudeBot, CCBot, Google-Extended, Applebot-Extended, and cohere-ai. This is a business choice; it would not reduce search visibility.
 
-## 3. Technical Accessibility: Critical CSR Bailout
+## 3. Server-Rendered H1s: EMI and GST FIXED; 5 pages still fail
 
-**Finding T1 (Critical): The H1, the intro, and the calculator widget are missing from the HTML that AI crawlers receive.**
-- Raw HTML for `/gst-calculator` and `/emi-calculator` contains `BAILOUT_TO_CLIENT_SIDE_RENDERING`, **0 `<h1>`**, and **0 `<input>`** elements. The Suspense fallback is an empty grey `animate-pulse` div.
-- The Playwright render shows `<h1>GST Calculator</h1>`, the subtitle "Calculate GST amount with CGST, SGST & IGST breakdown. Supports all GST slabs.", 6 inputs, and a default result (₹10,000 → ₹1,800 GST → ₹11,800). That is about 170 extra words that only JS-executing crawlers see.
-- GPTBot, OAI-SearchBot, ClaudeBot, Claude-SearchBot, PerplexityBot, and CCBot do **not** execute JavaScript. They see a page whose first heading is an H2. Googlebot renders JS, but on a deferred render queue.
-- Root cause: `useSearchParams()` in `app/gst-calculator/GSTCalculatorClient.tsx:35`, `app/emi-calculator/EMICalculatorClient.tsx:90`, and `app/sip-calculator/SIPCalculatorClient.tsx:30`, wrapped in `<Suspense>` in each `page.tsx`. Other calculators should be checked the same way.
-- Fix options, from least to most work:
-  1. Move the `<h1>`, the subtitle, and a one-paragraph answer block out of the client component and into the server `page.tsx`, above the `<Suspense>`.
-  2. Make the Suspense `fallback` a static SSR version of the calculator with its default values, including the result.
-  3. Read `searchParams` from the page props in the server component and pass them as props, so the client component does not need `useSearchParams()`.
+Raw HTML (no JS) results:
 
-Positives: Pages are otherwise SSR (Next.js App Router on Vercel, `bom1` edge, cache HIT). The explainer, tables, and FAQ `<details>` content are all present in the raw HTML. HTTPS, HSTS, and the apex→www 308 redirect are correct. The sitemap has `lastmod` values. `msvalidate.01` is present (Bing Webmaster verified).
+| Page | `<h1>` in static HTML | Notes |
+|---|---|---|
+| `/emi-calculator` | **Yes**, "EMI Calculator" | Fixed correctly. `page.tsx:45` renders the H1; `EMICalculatorClient showH1={false}`, so there is no duplicate after hydration |
+| `/gst-calculator` | **Yes**, "GST Calculator" | Fixed correctly, using the same pattern (`page.tsx:40`) |
+| `/income-tax-calculator`, `/ppf-calculator`, `/fd-calculator`, `/hra-calculator`, `/salary-calculator` | Yes | Client components without `useSearchParams`, so they SSR |
+| `/` home, `/about`, blog posts | Yes | |
+| **`/sip-calculator`** | **No (0 H1)** | `SIPCalculatorClient.tsx:94` holds the H1, and `useSearchParams()` at line 30 triggers `BAILOUT_TO_CLIENT_SIDE_RENDERING` |
+| **`/home-loan-emi-calculator`** | **No** | `page.tsx:44` uses `<Suspense>` with no fallback around `EMICalculatorClient`, so its H1 is client-only |
+| **`/car-loan-emi-calculator`** | **No** | Same pattern (`page.tsx:44`) |
+| **`/personal-loan-emi-calculator`** | **No** | Same pattern (`page.tsx:44`) |
+| **`/education-loan-emi-calculator`** | **No** | Same pattern (`page.tsx:44`) |
+| `/gst-invoice-generator` | **2 H1s** | `GSTInvoiceClient.tsx:89` uses an `<h1>` for "Your Business Name" in the invoice preview. Change it to a `<p>` or `<div>` |
 
-## 4. Passage-Level Citability (calculator pages)
+**Fix:** apply the EMI pattern to the 4 loan pages and SIP. Render `<h1>{title}</h1><p>{desc}</p>` in `page.tsx` above `<Suspense>`, and pass `showH1={false}`. SIP needs a `showH1` prop added. About 30 minutes in total.
 
-What works (quotable as-is):
-- GST: "Original Price = Inclusive Price × 100 ÷ (100 + GST Rate)". The reverse-calculation sentence for ₹11,800 is a self-contained answer.
-- GST slab table with "Source: 56th GST Council Meeting, Ministry of Finance". This is source attribution.
-- EMI: the formula with variable definitions, and the "EMI per ₹1 lakh" table. Both are ideal for "what is the EMI on X lakh" queries.
-- FAQ answers are 40-90 words with a direct opener ("EMI (Equated Monthly Instalment) is the fixed monthly amount…"). This is good AI Overview shape.
+The calculator widgets on EMI, GST, SIP and the 4 loan pages still render **0 `<input>` elements** and no default result in static HTML; the Suspense fallback is an empty grey div. Non-JS bots (OAI-SearchBot, Claude-SearchBot, PerplexityBot) cannot see "₹10,000 + 18% GST = ₹11,800" or a default EMI result. A longer-term fix is to read `searchParams` in the server `page.tsx` and pass it as props, which removes the bailout entirely.
 
-**Finding C1 (High): No definition or answer block at the top of the page.** The first SSR text on `/gst-calculator` is "How GST is Calculated in India". On `/emi-calculator` it is two navigation H2s ("Loan-Specific EMI Calculators", "Related Guide"). Add a 40-60 word lead paragraph directly under the H1 in server HTML. For example:
-> "A GST calculator adds or removes Goods and Services Tax from a price. To add 18% GST to ₹10,000, multiply by 0.18 (₹1,800) for a total of ₹11,800; within a state this splits into 9% CGST (₹900) and 9% SGST (₹900). Since 22 September 2025, India's GST slabs are 0%, 5%, 18% and 40%, with 3% on gold and silver."
+**Connection to the 13 "Discovered - currently not indexed" URLs:** "Discovered" means Googlebot has not fetched the URL yet. That is a crawl-priority signal driven by site authority, internal links, and perceived value, not a rendering problem. Still, the 4 loan-specific pages and SIP are the weakest URLs on the site: no SSR H1, a template shared with `/emi-calculator`, and only about 300 words of unique copy. They are likely among the 13. Give each loan page its own SSR H1 and lead answer, link to them from the home page and blog posts, and give these 13 URLs priority in the sitemap and in IndexNow pings. llms.txt has no effect on Google indexing.
 
-**Finding C2 (Critical, YMYL accuracy): factual errors that AI systems may quote or that may cost trust.**
+## 4. Citability and Accuracy (YMYL)
 
-| Page | Claim on site | Correct value | Basis |
+**Fixed since Nov 14:**
+- GST: the 56th Council date now reads "held September 3-4, 2025; rates effective September 22, 2025", and it is consistent across the body, table source line, and FAQs.
+- GST: the services composition limit is now "₹50 lakh under Section 10(2A)".
+- EMI: the savings claim is now "~₹2.26 lakh", which is correct.
+
+**Still wrong. These are numbers that AI systems may quote:**
+
+| Page | Claim on site | Recomputed value | File |
 |---|---|---|---|
-| EMI | Month 120: Interest ₹13,470, Principal ₹12,565 | **Interest ≈ ₹14,952, Principal ≈ ₹11,083** | Amortization recomputed (₹30L, 8.5%, 240 mo) |
-| EMI | "0.5% reduction on ₹30L saves ~₹3 lakh over 20 yrs" | **≈ ₹2.26 lakh** (8.5% → 8.0%) | Recomputed |
-| EMI | Car loan ~₹1,545–₹1,650 per lakh (8.5–10.5%, 7 yr) | **≈ ₹1,584–₹1,686** | Recomputed |
-| EMI | Home loan ~₹756–₹840 per lakh | ≈ ₹751–₹841 (minor) | Recomputed |
-| GST | "56th GST Council Meeting (September 22, 2025)" (body text and table source line) | The meeting was held **3 Sep 2025**. New rates took **effect 22 Sep 2025**. The FAQ already says "effective September 22", so the body contradicts it. | CBIC/PIB. Verify and cite |
-| GST FAQ | Composition scheme: "₹75 lakh for services" | Services composition (Sec 10(2A)) limit is **₹50 lakh**. ₹75 lakh is the special-category-state limit for **goods**. | Verify against CBIC |
-| GST FAQ | Registration "₹10 lakh for North-Eastern states" | ₹10 lakh applies to **services** in special-category states. Goods in some of those states have ₹20 lakh. The sentence is ambiguous. | Verify against CBIC |
-| GST meta/desc | "4-slab structure" | The table shows 5 rates (0/3/5/18/40). Reword as "4 main slabs plus a special 3% rate". | Internal consistency |
+| `/emi-calculator` | Month 120: Interest ₹13,470, Principal ₹12,565 | **Interest ₹14,952, Principal ₹11,083** | `app/emi-calculator/page.tsx:91` |
+| `/emi-calculator` | Car loan ~₹1,545-₹1,650 per lakh (8.5-10.5%, 7 yr) | **₹1,584-₹1,686** | `page.tsx:116` |
+| `/emi-calculator` | Home loan ~₹756-₹840 per lakh | ₹751-₹841 | `page.tsx:110` |
+| `/home-loan-emi-calculator` | ₹50L @ 8.75%, 20 yr EMI = ₹44,115 (body plus 3 table rows) | **₹44,186** | `app/home-loan-emi-calculator/page.tsx:54,69-71` |
+| `/home-loan-emi-calculator` | Total interest ≈ ₹55.9L (20 yr) | ₹56.05L | `:54` |
+| `/home-loan-emi-calculator` | 30-yr EMI ₹39,345 | **₹39,335** | `:54` |
+| `/home-loan-emi-calculator` | 15 vs 20 yr on ₹50L saves ~₹14L | **~₹16.1L** at 8.75% | `:86` |
+| `/home-loan-emi-calculator` FAQ | Section 80EEA listed as an available benefit for first-time buyers | 80EEA applied only to loans **sanctioned by 31 Mar 2022**, so it is not available on new loans. FY 2026-27 is also the first year under the Income-tax Act, 2025, so section references need checking | `:12` |
+| `/ppf-calculator` worked-example table | Yr 5: interest ₹61,500, balance ₹9,02,975. Yr 10: ₹1,15,900, ₹21,27,448. Yr 15 interest ₹1,91,250 | **Yr 5: ₹61,368, ₹9,25,701. Yr 10: ₹1,47,842, ₹22,30,124. Yr 15 interest ₹2,69,695.** The calculator widget on the same page shows the correct Yr 5 values, so the page contradicts itself | PPF `page.tsx` table |
+| `/ppf-calculator` | "Current rate: 7.1% (Q1 2026-27)", "Rates current as of April 2026" | Now 2 quarters stale. Update to the current quarter (Oct-Dec 2026) after checking the NSI/MoF notification | PPF client and page |
+| `/ppf-calculator` rate history | Apr 2017-Sep 2018: 7.60-7.80% | Apr-Jun 2017 was 7.9%, so the range should be 7.6-7.9% | |
+| `/gst-calculator` FAQ | Registration "₹10 lakh for North-Eastern states" | Still ambiguous. ₹10L applies to **services** in special-category states; goods thresholds differ by state. Check with CBIC and reword | |
+| `/gst-calculator` body | "simplified 4-slab structure", but the table lists 5 rates | Reword as "4 main slabs (0/5/18/40%) plus a special 3% rate" | |
+| `/about` | "No ads cluttering your results" | The site runs `AdSlot` components. An unverifiable or contradicted claim lowers trust | `app/about/page.tsx` |
 
-Also verify the tax blog for FY 2026-27: the **Income-tax Act, 2025** is expected to take effect on 1 April 2026, which renumbers sections such as 87A, 80C, and 80CCD(2). Confirm which section references are current, and cite Budget 2026 / Finance Act 2026 rather than "Budget 2025".
+**What is citable today.** These blocks are self-contained, give numbers, and are server-rendered:
+- GST: the add/remove formulas, the worked example "₹11,800 × 100 ÷ 118 = ₹10,000", and the slab table with a source line.
+- Income tax: both slab tables, and the FAQ "₹0-4 lakh = Nil, ₹4-8 lakh = 5% … income up to ₹12 lakh effectively tax-free (87A)". This is excellent passage shape.
+- PPF: the FAQ "The current PPF interest rate is 7.1% per annum, compounded annually… since April 2020". This is ideal.
 
-**Finding C3 (Medium): Section headings are not question-based.** "GST Calculation Formula" would work better as "How do you calculate GST on a price?". "Typical Loan EMIs at a Glance (2026)" would work better as "What is the EMI on a ₹1 lakh loan in 2026?". Question H2/H3s line up with conversational prompts.
+**Named data sources:**
 
-## 5. Brand Mention and Entity Signals
-
-| Signal | Status |
+| Page | Source attribution |
 |---|---|
-| Wikipedia entity | **None.** Search for "PaisaBatao" returns no article; the hits are unrelated "batao" pages. |
-| Wikidata item | **None.** wbsearchentities returned an empty result. |
-| Reddit | Not verifiable (Reddit blocked the automated query). Check manually: r/IndiaInvestments, r/personalfinanceindia, r/IndiaTax. |
-| YouTube | Not verified. No YouTube channel is linked from the site. This is the strongest-correlated signal (~0.74) and is absent. |
-| LinkedIn / X / GitHub | No `sameAs` in Organization schema and no social links found in the footer. |
-| Third-party mention | "Featured on ToolPilot.ai" (one directory backlink). |
+| GST | Yes: "56th GST Council Meeting, Ministry of Finance" |
+| PPF | Yes: "National Savings Institute, Ministry of Finance" |
+| Home loan | Weak: "sourced from respective bank websites", with no links or as-of date |
+| EMI, SIP, Income tax | **None inline.** The income-tax slab table cites neither Finance Act/Budget 2026 nor CBDT |
+| Sitewide | Footer line "verified against official CBDT guidelines and RBI notifications". This is generic, and linked only in the footer |
 
-How "PaisaBatao" claims are structured for citation:
-- Organization JSON-LD exists but has only name, url, logo, and description. There is **no `sameAs`, `founder`, `foundingDate`, `contactPoint`, or `address`**. AI systems cannot tie the brand to an entity graph.
-- Brand claims are unattributed marketing copy. Examples: "India's Most Comprehensive…", "Trusted by Indian taxpayers", "0s Load Time", and "formulas are verified against official CBDT guidelines" (no named reviewer, no methodology page). LLMs tend to drop or discount claims like these.
-- **No named human anywhere.** The About page has no founder or team. Article `author` is `Organization`. On YMYL tax and loan content this is the single biggest E-E-A-T gap. Add a named author and a "Reviewed by CA <name>, ICAI membership no." line, with `Person` schema linked via `author`/`reviewedBy`.
-- Authority links to incometaxindia.gov.in and rbi.org.in exist only in the footer. Move inline citations next to each claim, for example the CBIC GST rate notification beside the slab table and RBI/bank rate sources beside the EMI table.
+Add a one-line source with a link and an as-of date under every data table, for example "Source: CBDT, Income-tax Act 2025 / Finance Act 2026. Verified 2026-12-01."
 
-## 6. Structured Data for AI Consumption
+## 5. Passage-Level Indexing
 
-| Type | Present | Notes |
+| Fact | Clear standalone passage? | Gap |
 |---|---|---|
-| Organization + WebSite (sitewide) | Yes | Add `sameAs`, `contactPoint`, `founder`. WebSite needs no SearchAction (no site search). |
-| WebApplication (calculators) | Yes | Valid. Add `featureList`, `inLanguage: en-IN`, `dateModified`, and `isAccessibleForFree: true`. |
-| FAQPage (calculators) | Yes, 6 Q&A each, matching visible `<details>` text | Good for machine parsing. Google limits FAQ rich results to authoritative gov/health sites, so expect no SERP rich result. The markup still helps AI extraction, so keep it. |
-| Article (blog) | Yes | Has `datePublished` and `dateModified`. `author` should be a `Person`. Image is an SVG (`og-article.svg`); use a 1200x630 PNG/JPG. |
-| HowTo | No | Do not add it. Google deprecated HowTo rich results in 2023. Keep the formula steps as a visible `<ol>` instead. |
-| BreadcrumbList | No | Add it. The Playwright render shows a visual breadcrumb (Home > GST Tools > GST Calculator), but it is client-only and has no schema. |
-| Dataset / Table schema | No | Optional. The slab and EMI tables are already HTML `<table>`s, which AI parses well. |
-| Visible "Last updated" date on calculators | **No** | Calculators show only "Updated every Budget season". Add a visible `Last reviewed: 20 Aug 2026` that matches sitemap `lastmod` and `dateModified`. |
+| GST slabs | Yes, in FAQ and table | No lead sentence under the H1. The first body text is a heading. Add: "Since 22 September 2025, India's GST has four main slabs, 0%, 5%, 18% and 40%, plus 3% on gold and silver; the 12% and 28% slabs were abolished." |
+| PPF rate | Yes, in FAQ | Put the dated sentence directly under the H1, not only inside the widget label |
+| New regime tax slabs | Yes, in FAQ and table | The table header says "unchanged from 2025-26" but does not say *per Budget 2026 (1 Feb 2026)*. Name the event that confirms it |
+| 87A / ₹12.75L | Yes | |
+| EMI per lakh | Table | Contains the errors listed above |
 
-## 7. AI Overview Eligibility Signals
+Headings are still declarative ("GST Calculation Formula", "How PPF Interest is Calculated"). Question-form H2/H3s ("What are the GST rates in India in 2026?", "What is the PPF interest rate today?") match conversational queries better. The navigation H2s "Loan-Specific EMI Calculators" and "Related Guide" still sit above the explainer on `/emi-calculator`. Move them below it.
 
-- Direct-answer format: **partial.** FAQ answers qualify, but the page tops do not.
-- Definition sentences ("X is…"): present only inside FAQs ("What is GST?", "What is EMI?"). Promote one to the lead paragraph under the H1.
-- Freshness: titles say "2026". Calculator pages have no visible date, and `publication_date` was inferred as 2026-01-01. Add a visible, consistent date.
-- Tables and lists: strong, with 1 data table per page and bullet worked examples.
-- YMYL trust: weakened by anonymous authorship and the C2 errors. For finance queries, AI Overviews heavily favour ClearTax, Groww, BankBazaar, banks, and .gov.in. PaisaBatao needs reviewer credentials to compete.
+## 6. AI Overview Eligibility (YMYL): what is missing
 
-## 8. Platform-Specific Scores
+1. **No named human.** There is no author, founder, or "reviewed by CA" anywhere. Blog Article `author` is `{"@id": "#org"}`. For finance YMYL this is the largest single gap.
+2. **No methodology or editorial-policy page** explaining sources, update cadence, and the review process.
+3. **No visible "Last reviewed" date on calculators.** The only date text is "Updated every Budget season". The blog shows `dateModified 2026-04-20`, which is about 8 months old.
+4. **Numeric errors** (section 4). AI Overviews cross-check numbers against ClearTax, Groww, BankBazaar, and .gov.in. A mismatch hurts selection.
+5. **Unsupported superlatives** on the home page and About page ("most comprehensive", "always accurate", "no ads").
+6. Positives: an FAQ on every tool, HTML tables, formulas, and worked examples all suit AI Overviews well. A disclaimer and "consult a CA" line are present.
 
-| Platform | Score | Key driver |
-|---|---|---|
-| Google AI Overviews / AI Mode | 50/100 | Googlebot renders JS, so the H1 gap hurts less. YMYL E-E-A-T (no author or reviewer) and strong incumbent competitors are the limits. |
-| ChatGPT Search | 40/100 | OAI-SearchBot sees no H1, intro, or calculator. Leans on Bing index plus brand mentions, and the brand footprint is near zero. |
-| Perplexity | 50/100 | Fresh, SSR tables and formulas suit it well. Penalised by the missing lead answer and the low citation/brand footprint. |
-| Bing Copilot | 50/100 | Bing-verified. Same CSR and entity gaps. Submit via IndexNow on each update. |
-| Claude (search) | 45/100 | Claude-SearchBot is allowed but does not execute JS. Same SSR gap. |
+## 7. Brand and Entity Signals
 
-## Top 5 Highest-Impact Changes
+| Signal | Status (re-checked 2026-12-08) |
+|---|---|
+| Wikipedia | **None.** The API search for "paisabatao" returned 0 hits |
+| Wikidata | **None.** `wbsearchentities` returned an empty result |
+| YouTube (strongest correlation, ~0.74) | No channel, and none linked |
+| Reddit | Not machine-verifiable. Check by hand in r/IndiaInvestments, r/personalfinanceindia, r/IndiaTax |
+| LinkedIn / X / Instagram / Facebook | **No outbound social links on any page fetched** |
+| Third-party mentions | Only "Featured on ToolPilot.ai" in the footer |
+
+AI systems currently have nothing off-site to resolve "PaisaBatao" as an entity.
+
+## 8. Structured Data for the Knowledge Graph
+
+The current sitewide Organization node:
+```json
+{"@type":"Organization","@id":"https://www.paisabatao.in/#org","name":"PaisaBatao","url":"https://www.paisabatao.in","logo":{"@type":"ImageObject","url":"https://www.paisabatao.in/icon.svg","width":180,"height":60},"description":"Free Indian financial calculators ..."}
+```
+It is **not enough for a knowledge graph**:
+- There is no `sameAs`, which is the main entity-reconciliation signal. Add it once social profiles exist.
+- There is no `founder` (Person), `foundingDate`, `contactPoint` (email, `contactType: "customer support"`, `areaServed: "IN"`), `address`/`areaServed`, or `alternateName: "Paisa Batao"`.
+- The logo is an **SVG with a 180x60 declared size**. Google requires a raster logo (PNG/JPG, at least 112x112). Use a square PNG.
+- WebApplication nodes lack `dateModified`, `inLanguage: "en-IN"`, `isAccessibleForFree`, `featureList`, and `publisher: {"@id": "#org"}`. They currently repeat an inline creator instead of referencing `#org`.
+- There is **no BreadcrumbList schema** and no `Person` schema. Blog posts need `author` and `reviewedBy` as `Person` with `jobTitle` and `sameAs` (LinkedIn, ICAI listing).
+- FAQPage markup is present and matches the visible text. Keep it for AI extraction, even though Google shows FAQ rich results only for gov/health sites.
+
+## 9. Platform Scores
+
+| Platform | Score | Change | Driver |
+|---|---|---|---|
+| Google AI Overviews / AI Mode | 50 | 0 | Googlebot renders JS, so the H1 fix gains little here. YMYL E-E-A-T and the errors are the limits |
+| ChatGPT Search | 44 | +4 | OAI-SearchBot now sees H1s on 9 of 14 tools. Brand footprint is near zero |
+| Perplexity | 53 | +3 | Rewards SSR tables and formulas. Hurt by the missing source links and lead answers |
+| Bing Copilot | 52 | +2 | Bing-verified. Use IndexNow for the 13 unindexed URLs |
+| Claude search | 48 | +3 | Claude-SearchBot is allowed and does not run JS. Benefits from the SSR H1s |
+
+## 10. Top 5 Highest-Impact Changes
 
 | # | Change | Impact | Effort |
 |---|---|---|---|
-| 1 | **Fix the factual errors in C2** (EMI month-120 split, ₹3L saving claim, car loan per-lakh range, 56th Council date, composition limit, registration thresholds). Re-audit all calculators and blog posts for FY 2026-27 / Income-tax Act 2025 references. | Critical (YMYL trust; avoids AI repeating wrong numbers) | 2-4 h |
-| 2 | **Server-render the H1, subtitle, and a 40-60 word definition/answer block** above `<Suspense>` in every calculator `page.tsx`. Ideally also render default calculator results server-side (SSR fallback or `searchParams` page props). | High (non-JS AI crawlers currently miss the page's primary heading and answer) | 3-6 h across ~13 calculators |
-| 3 | **Add named authorship and expert review.** Founder/team on `/about`, a "Reviewed by CA …" line plus a visible "Last reviewed" date on each calculator and post, `Person` schema with `reviewedBy`, and a `/methodology` page listing sources (CBIC notifications, CBDT, RBI, bank rate sources). | High (YMYL E-E-A-T, AIO eligibility) | 1-2 days (needs a real reviewer) |
-| 4 | **Build the off-site entity footprint.** Create a YouTube channel with short "how to calculate GST/EMI" videos that link back, take part genuinely in Indian personal-finance subreddits, add LinkedIn/X profiles and list them in Organization `sameAs`, create a Wikidata item once notability sources exist, and get listed in more tool directories. | High (brand mentions correlate most strongly with AI citations) | Ongoing; 2-4 weeks to start |
-| 5 | **Restructure for extraction.** Turn section headings into questions, move the navigation H2s ("Loan-Specific EMI Calculators", "Related Guide") below the explainer, add BreadcrumbList schema, add `/llms.txt` listing the calculators and guides with one-line descriptions, and fix the 404 page's conflicting robots meta. | Medium | 2-3 h |
+| 1 | **Fix the remaining numeric and factual errors**: the EMI month-120 split and car/home per-lakh ranges; the home-loan ₹44,115 → ₹44,186 EMI and other ₹50L figures; the PPF worked-example table; the stale PPF "Q1 2026-27" label; 80EEA; the GST registration wording; the "4-slab" wording. Add a unit test that recomputes every hard-coded example from `lib` functions so this cannot recur | Critical (YMYL trust; stops AI quoting wrong numbers) | 2-3 h |
+| 2 | **SSR the H1 and a 40-60 word lead answer** on SIP and the 4 loan-specific EMI pages, using the `showH1={false}` pattern. Add lead answer blocks to EMI, GST, PPF, and income tax. Change the invoice-preview `<h1>` to a `<p>` | High (non-JS AI crawlers, and likely helps the "Discovered" URLs) | 1-2 h |
+| 3 | **Named author and expert reviewer**: founder/team on `/about`, a "Reviewed by CA [name], ICAI no." line and a visible "Last reviewed" date on each tool and post, `Person` schema with `reviewedBy`, and a `/methodology` page listing CBIC, CBDT, NSI, and RBI sources. Add inline source links and as-of dates under each table | High (AIO eligibility for YMYL) | 1-2 days, needs a real reviewer |
+| 4 | **Entity footprint and schema**: create a YouTube channel (short "how to calculate GST/EMI/tax" videos) and LinkedIn/X profiles. Add `sameAs`, `founder`, `contactPoint`, `alternateName`, and a PNG logo to Organization. Add BreadcrumbList. Take part genuinely in Indian personal-finance subreddits. Create a Wikidata item once independent sources exist | High (brand mentions are the strongest AI-citation correlate) | Schema: 1 h. Off-site work is ongoing |
+| 5 | **Upgrade llms.txt**: spec format (summary blockquote, `[title](url): description` links, `## Optional`), add the 3% GST rate, actual Budget 2026 / Income-tax Act 2025 facts, old-regime slabs, standard deduction, a sources list, and a "Last updated" date. Optionally add `llms-full.txt`. Rename the `/blog/new-vs-old-tax-regime-2025` slug with a 301 | Medium-low | 1 h |
 
-Lower priority: add explanatory images or charts with descriptive alt text and server-rendered chart summaries (Multi-Modal is 25/100: 0 `<img>` and the chart is CSR-only). Rename the slug `/blog/new-vs-old-tax-regime-2025` (title says FY 2026-27) with a 301. Optionally block training-only bots if desired.
+Lower priority: images or charts with alt text and SSR text summaries (Multi-Modal 25/100: 0 content images, and charts are CSR-only); move the navigation H2s below the explainer on `/emi-calculator`; question-form headings; optional training-bot opt-out; RSL `license.xml`. The 404 page now emits two `noindex` robots metas and no canonical. That is acceptable, but de-duplicate it.
 
 ---
 
@@ -176,23 +222,30 @@ Lower priority: add explanatory images or charts with descriptive alt text and s
 ```json
 {
   "category": "AI Search Readiness",
-  "score": 52,
-  "dimensions": {"citability": 62, "structural_readability": 65, "multimodal": 25, "authority_brand": 30, "technical_accessibility": 70},
-  "page_citability": {"/gst-calculator": 6.5, "/emi-calculator": 6.0, "/": 3.0, "/blog/new-vs-old-tax-regime-2025": 6.5, "site_average": 5.5},
-  "platform_scores": {"google_aio": 50, "chatgpt_search": 40, "perplexity": 50, "bing_copilot": 50, "claude_search": 45},
-  "llms_txt": "missing",
+  "audit_date": "2026-12-08",
+  "score": 55,
+  "previous_score": 52,
+  "dimensions": {"citability": 64, "structural_readability": 66, "multimodal": 25, "authority_brand": 30, "technical_accessibility": 78},
+  "platform_scores": {"google_aio": 50, "chatgpt_search": 44, "perplexity": 53, "bing_copilot": 52, "claude_search": 48},
+  "llms_txt": {"status": "present", "http": 200, "matches_repo": true, "spec_compliant": false, "lists_all_tools": true, "missing": ["GST 3% special rate", "Budget 2026 facts", "old regime slabs", "sources", "last-updated date"]},
+  "llms_full_txt": "missing",
   "rsl_license": "missing",
-  "crawlers": {"OAI-SearchBot": "allowed", "GPTBot": "allowed", "Claude-SearchBot": "allowed", "ClaudeBot": "allowed", "anthropic-ai": "allowed (deprecated token)", "PerplexityBot": "allowed", "Googlebot": "allowed", "Google-Extended": "allowed", "Bingbot": "allowed", "Applebot-Extended": "allowed", "CCBot": "allowed"},
+  "crawlers": {"OAI-SearchBot": "allowed", "GPTBot": "allowed", "Claude-SearchBot": "allowed", "ClaudeBot": "allowed", "PerplexityBot": "allowed", "Bingbot": "allowed", "Googlebot": "allowed", "Google-Extended": "allowed", "Applebot-Extended": "allowed", "CCBot": "allowed"},
+  "ssr_h1": {
+    "pass": ["/", "/about", "/emi-calculator", "/gst-calculator", "/income-tax-calculator", "/ppf-calculator", "/fd-calculator", "/hra-calculator", "/salary-calculator", "/blog/*"],
+    "fail_no_h1": ["/sip-calculator", "/home-loan-emi-calculator", "/car-loan-emi-calculator", "/personal-loan-emi-calculator", "/education-loan-emi-calculator"],
+    "duplicate_h1": ["/gst-invoice-generator"]
+  },
   "findings": [
-    {"id": "GEO-T1", "severity": "critical", "title": "H1, intro and calculator are client-side only (BAILOUT_TO_CLIENT_SIDE_RENDERING via useSearchParams)", "pages": ["/gst-calculator", "/emi-calculator", "/sip-calculator"], "files": ["app/gst-calculator/GSTCalculatorClient.tsx:35", "app/emi-calculator/EMICalculatorClient.tsx:90", "app/sip-calculator/SIPCalculatorClient.tsx:30"]},
-    {"id": "GEO-C2", "severity": "critical", "title": "Factual/numeric errors on YMYL pages (EMI amortization, savings claim, car-loan range, GST Council date, composition limit)", "pages": ["/emi-calculator", "/gst-calculator"]},
-    {"id": "GEO-A1", "severity": "high", "title": "No named author/reviewer; Article author is Organization; no sameAs", "pages": ["sitewide"]},
-    {"id": "GEO-C1", "severity": "high", "title": "No definition/direct-answer block at top of calculator pages", "pages": ["/gst-calculator", "/emi-calculator"]},
-    {"id": "GEO-B1", "severity": "high", "title": "No Wikipedia/Wikidata entity; no YouTube/social presence linked", "pages": ["offsite"]},
-    {"id": "GEO-L1", "severity": "low", "title": "llms.txt missing (404)", "pages": ["/llms.txt"]},
-    {"id": "GEO-R1", "severity": "low", "title": "404 page emits conflicting robots metas (noindex + index,follow) and canonical to homepage", "pages": ["404"]},
-    {"id": "GEO-S1", "severity": "medium", "title": "No visible last-updated date on calculators; no BreadcrumbList schema", "pages": ["calculators"]},
-    {"id": "GEO-M1", "severity": "medium", "title": "No images/video; chart is CSR-only", "pages": ["sitewide"]}
+    {"id": "GEO-C2", "severity": "critical", "title": "Numeric/factual errors on YMYL pages (EMI month-120 split, per-lakh ranges, home-loan 8.75% EMI 44,115 vs 44,186, 30yr EMI, 15v20 saving, PPF worked-example table, 80EEA, stale PPF quarter, GST registration wording)", "pages": ["/emi-calculator", "/home-loan-emi-calculator", "/ppf-calculator", "/gst-calculator"], "status": "partially fixed"},
+    {"id": "GEO-T1", "severity": "high", "title": "H1 client-only on SIP and 4 loan-specific EMI pages (useSearchParams bailout; Suspense without SSR H1)", "files": ["app/sip-calculator/SIPCalculatorClient.tsx:30,94", "app/home-loan-emi-calculator/page.tsx:44", "app/car-loan-emi-calculator/page.tsx:44", "app/personal-loan-emi-calculator/page.tsx:44", "app/education-loan-emi-calculator/page.tsx:44"], "status": "fixed on EMI+GST only"},
+    {"id": "GEO-T2", "severity": "low", "title": "Duplicate H1 on GST invoice generator (invoice preview seller name)", "files": ["app/gst-invoice-generator/GSTInvoiceClient.tsx:89"]},
+    {"id": "GEO-A1", "severity": "high", "title": "No named author/reviewer, methodology page, or visible last-reviewed date; Article author is Organization", "pages": ["sitewide"]},
+    {"id": "GEO-C1", "severity": "high", "title": "No 40-60 word lead answer under H1; inline source links missing on EMI/SIP/income-tax tables", "pages": ["calculators"]},
+    {"id": "GEO-B1", "severity": "high", "title": "No Wikipedia/Wikidata entity, no YouTube/social profiles, no sameAs", "pages": ["offsite"]},
+    {"id": "GEO-S1", "severity": "medium", "title": "Organization schema lacks sameAs/founder/contactPoint/alternateName; SVG logo; no BreadcrumbList; WebApplication lacks dateModified/publisher ref"},
+    {"id": "GEO-L1", "severity": "low", "title": "llms.txt present but not spec-formatted; missing 3% GST rate, Budget 2026 facts, sources, last-updated", "status": "improved (was 404)"},
+    {"id": "GEO-M1", "severity": "medium", "title": "No content images/video; charts CSR-only"}
   ]
 }
 ```

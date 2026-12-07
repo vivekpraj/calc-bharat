@@ -44,8 +44,12 @@ export function calculateFD(input: FDInput): FDResult {
   const maturityAmount = principal * Math.pow(1 + r / n, n * t);
   const interestEarned = maturityAmount - principal;
 
-  const TDS_THRESHOLD = 40000;
-  const tdsDeducted = includeTDS && interestEarned > TDS_THRESHOLD ? interestEarned * 0.1 : 0;
+  // TDS thresholds effective April 2025 (Budget 2025): ₹50,000 general / ₹1,00,000 senior citizens
+  // TDS is deducted per financial year on annual interest; approximate with average annual interest
+  const TDS_THRESHOLD = 50000; // general; senior citizens would need a separate flag
+  const tenureYears = tenureMonths / 12;
+  const annualInterest = tenureYears > 0 ? interestEarned / tenureYears : interestEarned;
+  const tdsDeducted = includeTDS && annualInterest > TDS_THRESHOLD ? interestEarned * 0.1 : 0;
   const netInterest = interestEarned - tdsDeducted;
 
   const effectiveAnnualRate = (Math.pow(1 + r / n, n) - 1) * 100;

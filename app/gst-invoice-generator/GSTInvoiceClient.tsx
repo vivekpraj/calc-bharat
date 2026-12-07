@@ -86,7 +86,7 @@ function InvoicePreview({ data, interState }: { data: InvoiceData; interState: b
       {/* Header */}
       <div className="flex justify-between items-start mb-6 pb-4 border-b-2 border-blue-600">
         <div>
-          <h1 className="text-2xl font-bold text-blue-700">{data.sellerName || "Your Business Name"}</h1>
+          <h2 className="text-2xl font-bold text-blue-700">{data.sellerName || "Your Business Name"}</h2>
           <p className="text-gray-500 mt-0.5 whitespace-pre-line">{data.sellerAddress}</p>
           {data.sellerPhone && <p className="text-gray-500">Ph: {data.sellerPhone}</p>}
           {data.sellerEmail && <p className="text-gray-500">{data.sellerEmail}</p>}
@@ -258,7 +258,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 const inputCls = "w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white";
 const selectCls = `${inputCls}`;
 
-export default function GSTInvoiceClient() {
+export default function GSTInvoiceClient({ showH1 }: { showH1?: boolean } = {}) {
   const today = new Date().toISOString().slice(0, 10);
   const [showPreview, setShowPreview] = useState(false);
 
@@ -308,8 +308,8 @@ export default function GSTInvoiceClient() {
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "GST Tools" }, { label: "GST Invoice Generator" }]} />
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">GST Invoice Generator</h1>
-          <p className="text-gray-500 text-sm mt-1">Create professional GST invoices with live preview. Download as PDF instantly.</p>
+          {showH1 !== false && <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">GST Invoice Generator</h1>}
+          {showH1 !== false && <p className="text-gray-500 text-sm mt-1">Create professional GST invoices with live preview. Download as PDF instantly.</p>}
         </div>
         <div className="flex gap-2">
           <button onClick={() => setShowPreview(!showPreview)} className="lg:hidden flex items-center gap-1.5 px-3 py-2 border border-gray-200 text-gray-700 text-sm font-medium rounded-lg">

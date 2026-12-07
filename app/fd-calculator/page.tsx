@@ -5,9 +5,9 @@ import FAQSection from "@/components/FAQSection";
 
 const faqs = [
   { q: "What is the current FD interest rate in India in 2026?", a: "FD interest rates in 2026 range from 6.5%–7.5% p.a. for regular citizens and 7%–8% for senior citizens at major banks. Small finance banks offer up to 9%. SBI offers around 6.5–7%, HDFC Bank 7–7.4%, and ICICI Bank 6.7–7.25% depending on tenure." },
-  { q: "Is FD interest taxable in India?", a: "Yes. FD interest is fully taxable as 'Income from Other Sources' at your applicable income tax slab rate. TDS is deducted at 10% if interest exceeds ₹40,000 per year (₹50,000 for senior citizens). Submit Form 15G/15H to avoid TDS if your total income is below the taxable limit." },
+  { q: "Is FD interest taxable in India?", a: "Yes. FD interest is fully taxable as 'Income from Other Sources' at your applicable income tax slab rate. TDS is deducted at 10% if interest exceeds ₹50,000 per year (₹1,00,000 for senior citizens) — limits raised in Budget 2025 effective April 2025. Submit Form 15G/15H to avoid TDS if your total income is below the taxable limit." },
   { q: "What is the difference between FD and RD?", a: "FD (Fixed Deposit): You invest a lump sum once and earn interest for the chosen tenure. RD (Recurring Deposit): You invest a fixed amount every month and earn interest. FD is better if you have a large sum to invest. RD is better for those who want to save regularly from monthly income." },
-  { q: "What is TDS on FD and how to avoid it?", a: "TDS is deducted at 10% on FD interest exceeding ₹40,000/year (₹50,000 for senior citizens). To avoid TDS, submit Form 15G (for non-senior citizens) or Form 15H (for senior citizens) to your bank at the start of the financial year if your total income is below the taxable limit." },
+  { q: "What is TDS on FD and how to avoid it?", a: "TDS is deducted at 10% on FD interest exceeding ₹50,000/year (₹1,00,000 for senior citizens) — limits revised from April 2025 under Budget 2025. To avoid TDS, submit Form 15G (for non-senior citizens) or Form 15H (for senior citizens) to your bank at the start of the financial year if your total income is below the taxable limit." },
   { q: "What happens to FD on premature withdrawal?", a: "On premature FD withdrawal, banks apply a penalty of 0.5%–1% on the applicable interest rate. You receive the interest rate for the actual period held minus the penalty. Some banks offer penalty-free premature withdrawal for specific FD schemes." },
 ];
 
@@ -39,7 +39,11 @@ export default function FDCalculatorPage() {
   return (
     <>
       <JsonLd data={schema} />
-      <FDCalculatorClient />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-0">
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">FD / RD Calculator</h1>
+        <p className="text-gray-500 text-sm mb-0">Calculate maturity amount for Fixed Deposits and Recurring Deposits.</p>
+      </div>
+      <FDCalculatorClient showH1={false} />
 
       {/* Body content — improves thin-content signal for Google */}
       <section className="max-w-3xl mx-auto px-4 sm:px-6 py-8 space-y-8">
@@ -84,7 +88,7 @@ export default function FDCalculatorPage() {
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-gray-500 mt-2">Total interest: ₹1,20,368 | Maturity amount: ₹6,20,368. TDS of 10% applies if annual interest exceeds ₹40,000.</p>
+          <p className="text-xs text-gray-500 mt-2">Total interest: ₹1,20,368 | Maturity amount: ₹6,20,368. TDS of 10% applies if annual interest exceeds ₹50,000 (₹1,00,000 for senior citizens).</p>
         </div>
 
         <div>

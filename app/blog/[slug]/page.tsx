@@ -84,7 +84,7 @@ export default function ArticlePage({ params }: PageProps) {
     description: article.description,
     datePublished: article.publishedAt,
     dateModified: article.updatedAt ?? article.publishedAt,
-    image: { "@type": "ImageObject", url: "https://www.paisabatao.in/og-article.svg", width: 1200, height: 630 },
+    image: { "@type": "ImageObject", url: "https://www.paisabatao.in/og-article.png", width: 1200, height: 630 },
     author: { "@id": "https://www.paisabatao.in/#org" },
     publisher: { "@type": "Organization", name: "PaisaBatao", url: "https://www.paisabatao.in", logo: { "@type": "ImageObject", url: "https://www.paisabatao.in/logo.png", width: 180, height: 60 } },
     mainEntityOfPage: `https://www.paisabatao.in/blog/${article.slug}`,
@@ -181,6 +181,29 @@ export default function ArticlePage({ params }: PageProps) {
             </Link>
           </div>
         )}
+
+        {/* Related articles */}
+        {(() => {
+          const related = articles.filter((a) => a.category === article.category && a.slug !== article.slug).slice(0, 2);
+          if (related.length === 0) return null;
+          return (
+            <div className="mt-10">
+              <h2 className="text-lg font-semibold text-gray-900 mb-4">More in {article.category}</h2>
+              <div className="space-y-3">
+                {related.map((a) => (
+                  <Link
+                    key={a.slug}
+                    href={`/blog/${a.slug}`}
+                    className="block rounded-xl border border-gray-100 bg-white p-4 hover:border-brand-200 hover:shadow-sm transition-all group"
+                  >
+                    <p className="text-sm font-semibold text-gray-800 group-hover:text-brand-600 transition-colors line-clamp-2">{a.title}</p>
+                    <p className="text-xs text-gray-400 mt-1">{a.readTime}</p>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
       </div>
     </main>
   );
