@@ -163,6 +163,28 @@ export default function ArticlePage({ params }: PageProps) {
                   ))}
                 </ul>
               )}
+              {section.table && (
+                <div className="overflow-x-auto mb-4">
+                  <table className="w-full text-sm border border-gray-200 rounded-lg overflow-hidden">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        {section.table.headers.map((h, hIdx) => (
+                          <th key={hIdx} className="text-left px-4 py-2 font-semibold text-gray-700">{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {section.table.rows.map((row, rIdx) => (
+                        <tr key={rIdx} className={rIdx % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                          {row.map((cell, cIdx) => (
+                            <td key={cIdx} className={`px-4 py-2 ${cIdx === 0 ? "font-medium text-gray-700" : "text-gray-600"}`}>{cell}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           ))}
         </div>

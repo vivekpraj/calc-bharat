@@ -2,6 +2,10 @@ export interface Section {
   heading?: string;
   paragraphs: string[];
   bullets?: string[];
+  table?: {
+    headers: string[];
+    rows: string[][];
+  };
 }
 
 export interface Article {
@@ -517,6 +521,33 @@ export const articles: Article[] = [
           "Ideal when you receive a large one-time income",
           "Best deployed during significant market corrections",
           "Consider Systematic Transfer Plans (STP) as a middle ground",
+        ],
+      },
+      {
+        heading: "SIP vs Lump Sum — Side-by-Side Comparison",
+        paragraphs: [
+          "Here is a direct comparison to help you decide which is better for your situation:",
+        ],
+        table: {
+          headers: ["Factor", "SIP", "Lump Sum"],
+          rows: [
+            ["Best for", "Salaried investors with monthly surplus", "Investors with large one-time windfall"],
+            ["Market timing required?", "No — invest regardless of market level", "Yes — better returns if invested near lows"],
+            ["Rupee cost averaging", "Yes — buys more units when market is down", "No — entire amount buys at one price"],
+            ["Minimum amount", "₹500/month in most funds", "Usually ₹1,000–5,000 minimum"],
+            ["Discipline required", "Low — auto-debit enforces regularity", "High — must resist spending the corpus"],
+            ["Ideal market condition", "Any — especially volatile markets", "Market corrections of 15%+"],
+            ["Suitable fund types", "Equity funds (mid-cap, small-cap, flexi)", "Debt, liquid, overnight funds; equity at corrections"],
+            ["Return potential", "Moderate but consistent over long term", "Higher if timed well, lower if timed poorly"],
+          ],
+        },
+      },
+      {
+        heading: "Which is Better — SIP or Lump Sum?",
+        paragraphs: [
+          "The honest answer: SIP is better for most people, most of the time. Research on Nifty 50 data over 20 years shows that a disciplined SIP investor consistently outperforms someone who tries to time lump sum entries — not because SIP returns are higher in every period, but because most investors lack the discipline to actually invest lump sums at market lows instead of spending or parking them.",
+          "Lump sum is better when: (1) you receive a sudden large corpus (bonus, PF withdrawal, inheritance), (2) equity markets have corrected 20%+ from recent highs, or (3) you are investing in debt or liquid funds where averaging has little benefit.",
+          "The best strategy for a large corpus: split it — invest 20–30% as a lump sum immediately, then deploy the rest via STP (Systematic Transfer Plan) over 6–12 months into equity funds. This gives you market participation while reducing timing risk.",
         ],
       },
       {

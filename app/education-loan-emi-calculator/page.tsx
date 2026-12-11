@@ -41,8 +41,12 @@ export default function EducationLoanEMIPage() {
   return (
     <>
       <JsonLd data={schema} />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-0">
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">Education Loan EMI Calculator</h1>
+        <p className="text-gray-500 text-sm mb-0">Calculate student loan EMI with moratorium period. Plan your repayment after course completion.</p>
+      </div>
       <Suspense>
-        <EMICalculatorClient defaultLoanType={3} pageTitle="Education Loan EMI Calculator" pageDesc="Calculate EMI for education loans. Plan your student loan repayment after the course completion." />
+        <EMICalculatorClient defaultLoanType={3} pageTitle="Education Loan EMI Calculator" pageDesc="Calculate EMI for education loans. Plan your student loan repayment after the course completion." showH1={false} />
       </Suspense>
 
       <section className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
@@ -88,6 +92,41 @@ export default function EducationLoanEMIPage() {
           <li><strong>Old regime only:</strong> This deduction applies only under the Old tax regime. If you opt for the New regime, Section 80E deduction is not available.</li>
           <li><strong>Courses covered:</strong> Full-time higher education in India or abroad. Part-time and vocational courses may not qualify — verify with your lender.</li>
         </ul>
+        <h3 className="text-base font-semibold text-gray-900 mb-2 mt-6">Education Loan EMI with Moratorium Period — How It Works</h3>
+        <p className="text-gray-600 text-sm leading-relaxed mb-3">
+          Most education loans come with a <strong>moratorium period</strong> (also called a repayment holiday), during which no EMI payments are required. This period typically covers the course duration plus an additional 6–12 months. Use this education loan EMI calculator with moratorium period to plan your finances accordingly.
+        </p>
+        <div className="overflow-x-auto mb-3">
+          <table className="w-full text-sm border border-gray-200 rounded-lg overflow-hidden">
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="text-left px-4 py-2 font-semibold text-gray-700">Scenario</th>
+                <th className="text-right px-4 py-2 font-semibold text-gray-700">Loan: ₹10L @ 9%</th>
+                <th className="text-right px-4 py-2 font-semibold text-gray-700">Monthly Outgo</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              <tr className="bg-white">
+                <td className="px-4 py-2 text-gray-700">No moratorium (repay from day 1)</td>
+                <td className="px-4 py-2 text-right text-brand-700">10 years</td>
+                <td className="px-4 py-2 text-right text-brand-700">₹12,668/mo</td>
+              </tr>
+              <tr className="bg-gray-50">
+                <td className="px-4 py-2 text-gray-700">2yr moratorium, then 10yr repay</td>
+                <td className="px-4 py-2 text-right text-brand-700">Accrued interest added</td>
+                <td className="px-4 py-2 text-right text-brand-700">₹15,019/mo</td>
+              </tr>
+              <tr className="bg-white">
+                <td className="px-4 py-2 text-gray-700">Interest-only during moratorium</td>
+                <td className="px-4 py-2 text-right text-brand-700">Pay ₹7,500/mo during course</td>
+                <td className="px-4 py-2 text-right text-brand-700">₹12,668/mo after</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="text-gray-600 text-sm leading-relaxed mb-2">
+          <strong>Tip:</strong> If possible, pay at least the interest component (simple interest = Principal × Rate / 12) during the moratorium period. This prevents interest capitalisation and can save you ₹2–3 lakh over the loan term.
+        </p>
         <p className="text-xs text-gray-400">Interest rates sourced from respective bank websites for FY 2026-27. Rates are subject to change based on RBI repo rate and individual credit profile.</p>
       </section>
 

@@ -41,8 +41,12 @@ export default function CarLoanEMIPage() {
   return (
     <>
       <JsonLd data={schema} />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-0">
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">Car Loan EMI Calculator</h1>
+        <p className="text-gray-500 text-sm mb-0">Calculate monthly EMI for your car or two-wheeler loan at current interest rates.</p>
+      </div>
       <Suspense>
-        <EMICalculatorClient defaultLoanType={1} pageTitle="Car Loan EMI Calculator" pageDesc="Calculate monthly EMI for your car or two-wheeler loan at current interest rates." />
+        <EMICalculatorClient defaultLoanType={1} pageTitle="Car Loan EMI Calculator" pageDesc="Calculate monthly EMI for your car or two-wheeler loan at current interest rates." showH1={false} />
       </Suspense>
 
       <section className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
@@ -88,6 +92,40 @@ export default function CarLoanEMIPage() {
           <li><strong>Foreclosure:</strong> After 12 months, most banks allow part-prepayment at 2–5% charge. Budget borrowers should choose lenders with lower foreclosure fees.</li>
         </ul>
         <p className="text-xs text-gray-400">Rates sourced from respective bank websites as of 2026. Subject to change per RBI policy and individual credit profile.</p>
+
+        <h3 className="text-base font-semibold text-gray-900 mb-2 mt-6">Car Loan EMI per Lakh — Quick Reference Table</h3>
+        <p className="text-gray-600 text-sm leading-relaxed mb-3">
+          Use this car loan EMI per lakh table to quickly estimate your monthly outgo. Multiply the EMI per lakh by your loan amount in lakhs to get the total EMI. For example, at 9% for 5 years, a ₹6 lakh loan = 6 × ₹2,076 = ₹12,456/month.
+        </p>
+        <div className="overflow-x-auto mb-2">
+          <table className="w-full text-sm border border-gray-200 rounded-lg overflow-hidden">
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="text-left px-4 py-2 font-semibold text-gray-700">Rate (p.a.)</th>
+                <th className="text-right px-4 py-2 font-semibold text-gray-700">3 Years</th>
+                <th className="text-right px-4 py-2 font-semibold text-gray-700">5 Years</th>
+                <th className="text-right px-4 py-2 font-semibold text-gray-700">7 Years</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {[
+                { rate: "8.5%", y3: "₹3,155", y5: "₹2,051", y7: "₹1,584" },
+                { rate: "9.0%", y3: "₹3,180", y5: "₹2,076", y7: "₹1,609" },
+                { rate: "9.5%", y3: "₹3,201", y5: "₹2,100", y7: "₹1,635" },
+                { rate: "10.0%", y3: "₹3,226", y5: "₹2,125", y7: "₹1,660" },
+                { rate: "11.0%", y3: "₹3,274", y5: "₹2,174", y7: "₹1,712" },
+              ].map((row) => (
+                <tr key={row.rate} className="bg-white hover:bg-gray-50">
+                  <td className="px-4 py-2 font-medium text-gray-700">{row.rate}</td>
+                  <td className="px-4 py-2 text-right text-brand-700">{row.y3}</td>
+                  <td className="px-4 py-2 text-right text-brand-700">{row.y5}</td>
+                  <td className="px-4 py-2 text-right text-brand-700">{row.y7}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-xs text-gray-400">EMI per ₹1 lakh loan amount. Use the calculator above for the exact figure on your loan amount.</p>
       </section>
 
       <FAQSection faqs={faqs} />
